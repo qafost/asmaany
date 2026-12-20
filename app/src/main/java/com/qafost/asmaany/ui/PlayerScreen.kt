@@ -535,3 +535,42 @@ private fun ThinSeekBar(
 }
 
 private var lastFraction = 0f
+
+
+/** كارت «بيتشغّل الآن» بيملا الفراغ في وضع الراديو بمعلومة مفيدة. */
+@Composable
+private fun LiveNowCard(state: NowPlayingState) {
+    val pulse = rememberInfiniteTransition(label = "live")
+    val alpha by pulse.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        label = "liveAlpha",
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 26.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(Card)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(9.dp)
+                .clip(CircleShape)
+                .background(Color(0xFFFF4D4F).copy(alpha = alpha)),
+        )
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text("بيتشغّل الآن", style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = state.subtitle.ifBlank { "بث مباشر" },
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
