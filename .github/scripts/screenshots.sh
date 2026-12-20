@@ -43,18 +43,52 @@ gen nile "مفاتيح النيل" "نور" "123A32" 2 "سلم مينور"
 gen nile "مفاتيح النيل" "نور" "123A32" 3 "حبر أزرق"
 
 echo "== 2/5 نسخ الأغاني على الذاكرة =="
-adb shell mkdir -p /sdcard/Music
-for f in samples/*/*.mp3; do
-  adb push "$f" "/sdcard/Music/$(basename "$(dirname "$f")")-$(basename "$f")" > /dev/null
-done
-adb shell am broadcast -a android.intent.action.MEDIA_MOUNTED -d file:///sdcard > /dev/null || true
+adb wait-for-device
+sleep 5
+MUSIC_DIR="/sdcard/Music"
+if ! adb shell "mkdir -p $MUSIC_DIR && touch $MUSIC_DIR/.probe && rm $MUSIC_DIR/.probe" 2>/dev/null; then
+  echo "  /sdcard/Music مش قابل للكتابة، هنستخدم /sdcard/Download"
+  MUSIC_DIR="/sdcard/Download"
+  adb shell mkdir -p "$MUSIC_DIR"
+fi
+
+push_one() {
+  local src="$1" dst="$2"
+  for attempt in 1 2 3 4 5; do
+    if adb push "$src" "$dst" > /dev/null 2>&1; then return 0; fi
+    echo "  محاولة $attempt فشلت لـ $dst، هستنى وأجرب تاني"
+    sleep 4
+  done
+  return 1
+}
+
+pushed=0
 for f in samples/*/*.mp3; do
   n="$(basename "$(dirname "$f")")-$(basename "$f")"
-  adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Music/$n" > /dev/null || true
+  if push_one "$f" "$MUSIC_DIR/$n"; then
+    pushed=$((pushed + 1))
+    adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$MUSIC_DIR/$n" > /dev/null 2>&1 || true
+  else
+    echo "  !! فشل نسخ $n"
+  fi
 done
-sleep 3
-echo "--- اللي اتقرأ في MediaStore:"
-adb shell content query --uri content://media/external/audio/media --projection title:artist 2>&1 | head -20 || true
+echo "  اتنقل $pushed ملف"
+
+count_media() {
+  adb shell content query --uri content://media/external/audio/media --projection title 2>/dev/null | grep -c "title=" || true
+}
+
+sleep 5
+COUNT=$(count_media)
+echo "  MediaStore فيه: $COUNT أغنية"
+if [ "$COUNT" -lt 1 ]; then
+  echo "  مفيش حاجة اتقريت — هعمل reboot عشان المسح الكامل"
+  adb reboot || true
+  adb wait-for-device
+  sleep 45
+  COUNT=$(count_media)
+  echo "  بعد الـreboot MediaStore فيه: $COUNT أغنية"
+fi
 
 echo "== 3/5 تثبيت التطبيق =="
 adb install -r "$APK"
