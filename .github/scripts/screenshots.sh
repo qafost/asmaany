@@ -18,9 +18,9 @@ gen() {
   local dir="$1" album="$2" artist="$3" color="$4" idx="$5" title="$6"
   mkdir -p "samples/$dir"
   if [ ! -f "samples/$dir/cover.png" ]; then
+    # غلاف واضح إنه صورة (مش تدرّج لوني) عشان يبان إن قراءة الغلاف شغالة
     ffmpeg -y -loglevel error -f lavfi \
-      -i "gradients=s=600x600:c0=0x$color:c1=0x0B0B10:x0=0:y0=0:x1=600:y1=600:d=1" \
-      -frames:v 1 "samples/$dir/cover.png"
+      -i "testsrc2=s=600x600:r=1" -frames:v 1 "samples/$dir/cover.png"
   fi
   ffmpeg -y -loglevel error \
     -f lavfi -i "sine=frequency=$((180 + idx * 41)):duration=30" \
@@ -41,6 +41,12 @@ gen sahara "شريط الصحرا" "مصطفى عادل" "3A2414" 2 "قهوة ع
 gen nile "مفاتيح النيل" "نور" "123A32" 1 "نغمة النيل"
 gen nile "مفاتيح النيل" "نور" "123A32" 2 "سلم مينور"
 gen nile "مفاتيح النيل" "نور" "123A32" 3 "حبر أزرق"
+
+# أغنية من غير غلاف مدمج — للتأكد من البديل (حرف الاسم على لون مشتق منه)
+mkdir -p samples/nocover
+ffmpeg -y -loglevel error -f lavfi -i "sine=frequency=520:duration=30" \
+  -metadata title="من غير غلاف" -metadata artist="تجربة" -metadata album="بدون صورة" \
+  samples/nocover/1.mp3
 
 echo "== 2/5 نسخ الأغاني على الذاكرة =="
 adb wait-for-device
