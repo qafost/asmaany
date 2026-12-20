@@ -2,6 +2,7 @@ package com.qafost.asmaany.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,16 +53,21 @@ fun TarabBottomBar(selected: Int, onSelect: (Int) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 22.dp)
-            .padding(bottom = 8.dp)
-            .clip(CircleShape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(Color.Transparent, Ink.copy(alpha = 0.16f)),
-                ),
+            .padding(horizontal = 12.dp)
+            .padding(bottom = 12.dp)
+            .clip(RoundedCornerShape(30.dp))
+            .background(Card.copy(alpha = 0.55f))
+            .border(
+                width = 1.dp,
+                color = if (LocalPalette.current.isDark) {
+                    Color.White.copy(alpha = 0.13f)
+                } else {
+                    Color.Black.copy(alpha = 0.07f)
+                },
+                shape = RoundedCornerShape(30.dp),
             )
-            .padding(horizontal = 6.dp, vertical = 8.dp)
-            .height(64.dp),
+            .padding(horizontal = 6.dp, vertical = 12.dp)
+            .height(72.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -88,10 +95,10 @@ fun TarabBottomBar(selected: Int, onSelect: (Int) -> Unit) {
                 )
                 Spacer(Modifier.height(3.dp))
                 Text(
-                    text = item.label,
+                    text = if (active) item.label else "",
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontSize = 10.sp,
-                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold,
                     ),
                     color = tint,
                     maxLines = 1,
