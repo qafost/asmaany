@@ -142,6 +142,7 @@ fun PlayerScreen(
                     onPrevious = onPrevious,
                     onSeek = onSeek,
                     onShuffle = onShuffle,
+                    onOpenTimer = { showTimer = true },
                     onTapArt = { cardLayout = true },
                 )
             }
@@ -210,6 +211,7 @@ private fun CircleLayout(
     onPrevious: () -> Unit,
     onSeek: (Long) -> Unit,
     onShuffle: () -> Unit,
+    onOpenTimer: () -> Unit,
     onTapArt: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
@@ -294,7 +296,7 @@ private fun CircleLayout(
             CircleIconButton(
                 icon = Icons.Rounded.Bedtime,
                 contentDescription = "مؤقت النوم",
-                onClick = { showTimer = true },
+                onClick = onOpenTimer,
                 size = 42.dp,
                 background = Color.Transparent,
                 tint = if (state.sleepTimerEndsAt > 0L) Accent else TextSecondary,
