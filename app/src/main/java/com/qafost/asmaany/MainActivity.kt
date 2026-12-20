@@ -187,6 +187,16 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
     var folderDetail by remember { mutableStateOf<Pair<String, List<Song>>?>(null) }
     var showMetadataFixer by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
+    var updateInfo by remember { mutableStateOf<com.qafost.asmaany.data.UpdateInfo?>(null) }
+    var updateProgress by remember { mutableStateOf<Float?>(null) }
+    var updating by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val found = com.qafost.asmaany.data.UpdateChecker.check()
+            if (found != null) updateInfo = found
+            kotlinx.coroutines.delay(6L * 60L * 60L * 1000L)
+        }
+    }
     var showStats by remember { mutableStateOf(false) }
     var showDuplicates by remember { mutableStateOf(false) }
     var showDrive by remember { mutableStateOf(false) }
@@ -585,6 +595,30 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
         Column(
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
+            updateInfo?.let { info ->
+                com.qafost.asmaany.ui.UpdateBanner(
+                    info = info,
+                    progress = updateProgress,
+                    downloading = updating,
+                    onUpdate = {
+                        if (!com.qafost.asmaany.data.UpdateChecker.canInstall(context)) {
+                            com.qafost.asmaany.data.UpdateInstaller.openInstallPermission(context)
+                        } else {
+                            updating = true
+                            updateProgress = 0f
+                            scope.launch {
+                                val file = com.qafost.asmaany.data.UpdateInstaller.download(context, info) {
+                                    updateProgress = it
+                                }
+                                updating = false
+                                if (file != null) {
+                                    com.qafost.asmaany.data.UpdateInstaller.install(context, file)
+                                }
+                            }
+                        }
+                    },
+                )
+            }
             if (nowPlaying.hasItem && !playerOpen) {
                 MiniPlayer(
                     state = nowPlaying,
