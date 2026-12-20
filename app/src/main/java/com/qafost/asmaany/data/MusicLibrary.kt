@@ -37,8 +37,9 @@ class MusicLibrary(context: Context) {
         )
         // متسامحين مع IS_MUSIC: بعض الملفات بيجيلها NULL من ماسح الميديا،
         // فبنقبل غير الصفر أو NULL، وبعدين بنفلتر المدة والمسار في الكود.
-        val selection = "(${MediaStore.Audio.Media.IS_MUSIC} != 0 OR ${MediaStore.Audio.Media.IS_MUSIC} IS NULL)" +
-            " AND ${MediaStore.Audio.Media.DURATION} >= 15000"
+        // مفيش فلترة صارمة هنا: بعض الملفات بيجيلها IS_MUSIC أو DURATION = NULL
+        // من ماسح الميديا. بنفلتر في الكود بعد ما نقرا كل صف.
+        val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0 OR ${MediaStore.Audio.Media.IS_MUSIC} IS NULL"
         val songs = ArrayList<Song>(256)
 
         appContext.contentResolver.query(collection, projection, selection, null, null)?.use { cursor ->
@@ -62,6 +63,11 @@ class MusicLibrary(context: Context) {
                 ) {
                     continue
                 }
+                val durationMs = if (cursor.isNull(durationCol)) 0L else cursor.getLong(durationCol)
+                if (durationMs in 1..14999) {
+                    // مقاطع قصيرة جدًا غالبًا نغمات أو تنبيهات
+                    continue
+                }
                 val id = cursor.getLong(idCol)
                 songs += Song(
                     id = id,
@@ -70,7 +76,7 @@ class MusicLibrary(context: Context) {
                     artist = cursor.getString(artistCol).orEmpty(),
                     album = cursor.getString(albumCol).orEmpty(),
                     albumId = cursor.getLong(albumIdCol),
-                    durationMs = cursor.getLong(durationCol),
+                    durationMs = durationMs,
                     trackNumber = cursor.getInt(trackCol) % 1000,
                     year = cursor.getInt(yearCol),
                     dateAdded = cursor.getLong(addedCol),

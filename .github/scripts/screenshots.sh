@@ -78,7 +78,10 @@ count_media() {
   adb shell content query --uri content://media/external/audio/media --projection title 2>/dev/null | grep -c "title=" || true
 }
 
-sleep 5
+echo "  reboot عشان ماسح الميديا يقرا الميتاداتا والصور"
+adb reboot || true
+adb wait-for-device
+sleep 50
 COUNT=$(count_media)
 echo "  MediaStore فيه: $COUNT أغنية"
 if [ "$COUNT" -lt 1 ]; then
