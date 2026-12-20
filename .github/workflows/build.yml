@@ -1,0 +1,50 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
+      - name: Build release APK
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Show output
+        run: ls -l app/build/outputs/apk/release/
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts | head -1)
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.value }}
+          name: أسمعني ${{ steps.version.outputs.value }}
+          body: |
+            نسخة أندرويد من «أسمعني».
+
+            - بتقرا الأغاني اللي على تليفونك (MediaStore) — مفيش تحميل ولا بث من أي مصدر غير مرخّص.
+            - مشغّل كامل، شغل في الخلفية وشاشة قفل، قوايم، وبحث على الجهاز.
+            - تاب راديو مصري (بث أونلاين).
+          files: app/build/outputs/apk/release/app-release.apk
+          fail_on_unmatched_files: true

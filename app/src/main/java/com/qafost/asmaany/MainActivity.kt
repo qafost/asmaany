@@ -1,0 +1,408 @@
+package com.qafost.asmaany
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.qafost.asmaany.data.Album
+import com.qafost.asmaany.data.Artist
+import com.qafost.asmaany.data.Playlist
+import com.qafost.asmaany.data.RadioStations
+import com.qafost.asmaany.data.Song
+import com.qafost.asmaany.player.PlayerHub
+import com.qafost.asmaany.ui.Accent
+import com.qafost.asmaany.ui.AlbumDetailScreen
+import com.qafost.asmaany.ui.ArtistDetailScreen
+import com.qafost.asmaany.ui.AsmaanyTheme
+import com.qafost.asmaany.ui.BottomBarHeight
+import com.qafost.asmaany.ui.EmptyState
+import com.qafost.asmaany.ui.HomeScreen
+import com.qafost.asmaany.ui.Ink
+import com.qafost.asmaany.ui.InkTop
+import com.qafost.asmaany.ui.LibraryScreen
+import com.qafost.asmaany.ui.MiniPlayer
+import com.qafost.asmaany.ui.PlayerScreen
+import com.qafost.asmaany.ui.PlaylistDetailScreen
+import com.qafost.asmaany.ui.PlaylistsScreen
+import com.qafost.asmaany.ui.RadioScreen
+import com.qafost.asmaany.ui.SearchScreen
+import com.qafost.asmaany.ui.SongPickerDialog
+import com.qafost.asmaany.ui.TextSecondary
+import com.qafost.asmaany.ui.TarabBottomBar
+import kotlinx.coroutines.flow.MutableStateFlow
+
+class MainActivity : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        readIntent(intent)
+        setContent {
+            AsmaanyTheme {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    AsmaanyRoot()
+                }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        readIntent(intent)
+    }
+
+    private fun readIntent(intent: Intent?) {
+        if (intent == null) return
+        if (intent.getBooleanExtra(EXTRA_OPEN_PLAYER, false)) {
+            OpenRequests.openPlayer.value = true
+        }
+        intent.getStringExtra(EXTRA_SCREEN)?.let { OpenRequests.screen.value = it }
+    }
+
+    companion object {
+        const val EXTRA_OPEN_PLAYER = "open_player"
+        const val EXTRA_SCREEN = "screen"
+    }
+}
+
+/** طلبات فتح شاشات جاية من برّه (زرار الإشعار، أو أمر تشغيل للاختبار). */
+object OpenRequests {
+    val openPlayer = MutableStateFlow(false)
+    val screen = MutableStateFlow<String?>(null)
+}
+
+private fun audioPermission(): String =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        Manifest.permission.READ_MEDIA_AUDIO
+    } else {
+        Manifest.permission.READ_EXTERNAL_STORAGE
+    }
+
+private fun hasAudioPermission(context: Context): Boolean =
+    context.checkSelfPermission(audioPermission()) == PackageManager.PERMISSION_GRANTED
+
+@Composable
+private fun AsmaanyRoot() {
+    val context = LocalContext.current
+    val app = context.applicationContext as AsmaanyApp
+    val scope = rememberCoroutineScope()
+
+    var hasPermission by remember { mutableStateOf(hasAudioPermission(context)) }
+    var songs by remember { mutableStateOf<List<Song>>(emptyList()) }
+    var playlists by remember { mutableStateOf<List<Playlist>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+    var tab by remember { mutableIntStateOf(0) }
+    var playerOpen by remember { mutableStateOf(false) }
+    var albumDetail by remember { mutableStateOf<Album?>(null) }
+    var artistDetail by remember { mutableStateOf<Artist?>(null) }
+    var playlistDetail by remember { mutableStateOf<Playlist?>(null) }
+    var showSongPicker by remember { mutableStateOf(false) }
+
+    val nowPlaying by PlayerHub.state.collectAsState()
+    val openPlayerRequest by OpenRequests.openPlayer.collectAsState()
+    val screenRequest by OpenRequests.screen.collectAsState()
+
+    val albums = remember(songs) { app.library.albumsOf(songs) }
+    val artists = remember(songs) { app.library.artistsOf(songs) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        hasPermission = hasAudioPermission(context)
+    }
+
+    LaunchedEffect(Unit) {
+        PlayerHub.start(context, scope)
+        playlists = app.library.playlists()
+        if (!hasAudioPermission(context)) {
+            val wanted = mutableListOf(audioPermission())
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                wanted += Manifest.permission.POST_NOTIFICATIONS
+            }
+            permissionLauncher.launch(wanted.toTypedArray())
+        }
+    }
+
+    LaunchedEffect(hasPermission) {
+        if (hasPermission) {
+            loading = true
+            songs = app.library.loadSongs()
+            loading = false
+        } else {
+            loading = false
+        }
+    }
+
+    LaunchedEffect(openPlayerRequest) {
+        if (openPlayerRequest) {
+            playerOpen = true
+            OpenRequests.openPlayer.value = false
+        }
+    }
+
+    LaunchedEffect(screenRequest, songs) {
+        val target = screenRequest ?: return@LaunchedEffect
+        if (songs.isEmpty() && target != "home") return@LaunchedEffect
+        when (target) {
+            "player" -> {
+                if (songs.isNotEmpty()) PlayerHub.playSongs(songs, 0)
+                playerOpen = true
+            }
+            "library" -> tab = 1
+            "search" -> tab = 2
+            "radio" -> tab = 3
+            "playlists" -> tab = 4
+            "album" -> albumDetail = albums.firstOrNull()
+            "artist" -> artistDetail = artists.firstOrNull()
+        }
+        OpenRequests.screen.value = null
+    }
+
+    fun playFromList(list: List<Song>, song: Song) {
+        val index = list.indexOfFirst { it.id == song.id }.coerceAtLeast(0)
+        PlayerHub.playSongs(list, index)
+    }
+
+    fun persistPlaylists(updated: List<Playlist>) {
+        playlists = updated
+        app.library.savePlaylists(updated)
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(InkTop, Ink))),
+    ) {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) {
+                when {
+                    !hasPermission -> PermissionScreen {
+                        permissionLauncher.launch(arrayOf(audioPermission()))
+                    }
+
+                    loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = Accent, strokeWidth = 2.dp)
+                    }
+
+                    albumDetail != null -> AlbumDetailScreen(
+                        album = albumDetail!!,
+                        nowPlaying = nowPlaying,
+                        onBack = { albumDetail = null },
+                        onPlayAll = { albumDetail?.let { album -> playFromList(album.songs, album.songs.first()) } },
+                        onPlaySong = { song -> albumDetail?.let { playFromList(it.songs, song) } },
+                    )
+
+                    artistDetail != null -> ArtistDetailScreen(
+                        artist = artistDetail!!,
+                        nowPlaying = nowPlaying,
+                        onBack = { artistDetail = null },
+                        onPlayAll = { artistDetail?.let { artist -> playFromList(artist.songs, artist.songs.first()) } },
+                        onPlaySong = { song -> artistDetail?.let { playFromList(it.songs, song) } },
+                    )
+
+                    playlistDetail != null -> PlaylistDetailScreen(
+                        playlist = playlistDetail!!,
+                        songs = songs,
+                        nowPlaying = nowPlaying,
+                        onBack = { playlistDetail = null },
+                        onPlayAll = {
+                            val list = playlistDetail?.songIds?.mapNotNull { id -> songs.firstOrNull { it.id == id } }.orEmpty()
+                            if (list.isNotEmpty()) PlayerHub.playSongs(list, 0)
+                        },
+                        onPlaySong = { song ->
+                            val list = playlistDetail?.songIds?.mapNotNull { id -> songs.firstOrNull { it.id == id } }.orEmpty()
+                            if (list.isNotEmpty()) playFromList(list, song)
+                        },
+                        onAddSongs = { showSongPicker = true },
+                        onRemoveSong = { song ->
+                            val current = playlistDetail
+                            if (current != null) {
+                                val updated = current.copy(songIds = current.songIds.filter { it != song.id })
+                                playlistDetail = updated
+                                persistPlaylists(playlists.map { if (it.id == updated.id) updated else it })
+                            }
+                        },
+                    )
+
+                    songs.isEmpty() -> EmptyState(
+                        title = "مفيش أغاني على تليفونك",
+                        subtitle = "انقل ملفات MP3 لمجلد Music على تليفونك، وبعدها اضغط تحديث المكتبة.",
+                        actionLabel = "حدّث المكتبة",
+                        onAction = { hasPermission = false; hasPermission = hasAudioPermission(context) },
+                    )
+
+                    else -> when (tab) {
+                        0 -> HomeScreen(
+                            songs = songs,
+                            albums = albums,
+                            artists = artists,
+                            nowPlaying = nowPlaying,
+                            onPlaySong = { song -> playFromList(songs, song) },
+                            onOpenAlbum = { albumDetail = it },
+                            onOpenArtist = { artistDetail = it },
+                        )
+
+                        1 -> LibraryScreen(
+                            songs = songs,
+                            albums = albums,
+                            artists = artists,
+                            nowPlaying = nowPlaying,
+                            onPlaySong = { song -> playFromList(songs, song) },
+                            onOpenAlbum = { albumDetail = it },
+                            onOpenArtist = { artistDetail = it },
+                        )
+
+                        2 -> SearchScreen(
+                            songs = songs,
+                            albums = albums,
+                            artists = artists,
+                            nowPlaying = nowPlaying,
+                            onPlaySong = { song -> playFromList(songs, song) },
+                            onOpenAlbum = { albumDetail = it },
+                            onOpenArtist = { artistDetail = it },
+                        )
+
+                        3 -> RadioScreen(
+                            stations = RadioStations.all,
+                            nowPlaying = nowPlaying,
+                            onPlayStation = { PlayerHub.playRadio(it) },
+                            onToggle = { PlayerHub.togglePlayPause() },
+                        )
+
+                        else -> PlaylistsScreen(
+                            playlists = playlists,
+                            songs = songs,
+                            nowPlaying = nowPlaying,
+                            onCreate = { name ->
+                                val playlist = Playlist(
+                                    id = "pl-${System.currentTimeMillis()}",
+                                    name = name,
+                                    songIds = emptyList(),
+                                )
+                                persistPlaylists(playlists + playlist)
+                            },
+                            onOpen = { playlistDetail = it },
+                        )
+                    }
+                }
+            }
+
+            if (nowPlaying.hasItem && !playerOpen) {
+                MiniPlayer(
+                    state = nowPlaying,
+                    onOpen = { playerOpen = true },
+                    onToggle = { PlayerHub.togglePlayPause() },
+                    onNext = { PlayerHub.next() },
+                )
+            }
+
+            TarabBottomBar(selected = tab, onSelect = { tab = it; albumDetail = null; artistDetail = null; playlistDetail = null })
+        }
+
+        if (playerOpen) {
+            PlayerScreen(
+                state = nowPlaying,
+                onClose = { playerOpen = false },
+                onToggle = { PlayerHub.togglePlayPause() },
+                onNext = { PlayerHub.next() },
+                onPrevious = { PlayerHub.previous() },
+                onSeek = { PlayerHub.seekTo(it) },
+                onShuffle = { PlayerHub.toggleShuffle() },
+                onRepeat = { PlayerHub.cycleRepeat() },
+            )
+        }
+
+        val editingPlaylist = playlistDetail
+        if (showSongPicker && editingPlaylist != null) {
+            SongPickerDialog(
+                songs = songs,
+                onDismiss = { showSongPicker = false },
+                onPick = { song ->
+                    if (!editingPlaylist.songIds.contains(song.id)) {
+                        val updated = editingPlaylist.copy(songIds = editingPlaylist.songIds + song.id)
+                        playlistDetail = updated
+                        persistPlaylists(playlists.map { if (it.id == updated.id) updated else it })
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PermissionScreen(onRequest: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(28.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text("أسمعني", style = MaterialTheme.typography.displayLarge)
+        Spacer(Modifier.height(10.dp))
+        Text(
+            "محتاج إذن إنه يقرا الأغاني اللي على تليفونك. مفيش حاجة بتترفع ولا بتتنزّل — كل حاجة على جهازك.",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Spacer(Modifier.height(22.dp))
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(50))
+                .background(Accent)
+                .clickable(onClick = onRequest)
+                .padding(horizontal = 26.dp, vertical = 13.dp),
+        ) {
+            Text("اسمح بالوصول للمكتبة", style = MaterialTheme.typography.titleMedium, color = Ink)
+        }
+        Spacer(Modifier.height(10.dp))
+        Text("من غير الإذن مش هقدر أشغّل حاجة.", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+    }
+}

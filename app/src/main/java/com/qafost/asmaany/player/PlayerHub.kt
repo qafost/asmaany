@@ -1,0 +1,220 @@
+package com.qafost.asmaany.player
+
+import android.content.ComponentName
+import android.content.Context
+import androidx.core.content.ContextCompat
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.qafost.asmaany.data.ArtworkProvider
+import com.qafost.asmaany.data.RadioStation
+import com.qafost.asmaany.data.Song
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/** حالة اللي بيتشغّل دلوقتي، اللي الشاشات بتقرا منها. */
+data class NowPlayingState(
+    val connected: Boolean = false,
+    val hasItem: Boolean = false,
+    val isPlaying: Boolean = false,
+    val isBuffering: Boolean = false,
+    val title: String = "",
+    val subtitle: String = "",
+    val artworkSongId: Long? = null,
+    val songId: Long? = null,
+    val isRadio: Boolean = false,
+    val positionMs: Long = 0L,
+    val durationMs: Long = 0L,
+    val shuffle: Boolean = false,
+    val repeatMode: Int = Player.REPEAT_MODE_OFF,
+)
+
+/**
+ * حلقة الوصل بين الواجهة وخدمة التشغيل.
+ * الواجهة بتنادي هنا، والخدمة هي اللي بتشغّل الصوت.
+ */
+object PlayerHub {
+
+    private var controller: MediaController? = null
+    private var appContext: Context? = null
+    private var scope: CoroutineScope? = null
+    private var ticker: Job? = null
+
+    private val _state = MutableStateFlow(NowPlayingState())
+    val state: StateFlow<NowPlayingState> = _state.asStateFlow()
+
+    private val listener = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) {
+            refresh()
+        }
+    }
+
+    fun start(context: Context, coroutineScope: CoroutineScope) {
+        if (controller != null) return
+        appContext = context.applicationContext
+        scope = coroutineScope
+
+        val token = SessionToken(
+            context,
+            ComponentName(context, PlaybackService::class.java),
+        )
+        val future = MediaController.Builder(context, token).buildAsync()
+        future.addListener(
+            {
+                controller = try {
+                    future.get()
+                } catch (_: Exception) {
+                    null
+                }
+                controller?.addListener(listener)
+                refresh()
+            },
+            ContextCompat.getMainExecutor(context),
+        )
+    }
+
+    fun playSongs(songs: List<Song>, startIndex: Int) {
+        val current = controller ?: return
+        if (songs.isEmpty()) return
+        val items = songs.map { songItem(it) }
+        val index = startIndex.coerceIn(0, items.lastIndex)
+        current.setMediaItems(items, index, 0L)
+        current.prepare()
+        current.play()
+        refresh()
+    }
+
+    fun playRadio(station: RadioStation) {
+        val current = controller ?: return
+        val item = MediaItem.Builder()
+            .setMediaId("radio:${station.id}")
+            .setUri(station.streamUrl)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(station.name)
+                    .setArtist("بث مباشر · ${station.tagline}")
+                    .setIsBrowsable(false)
+                    .setIsPlayable(true)
+                    .build(),
+            )
+            .build()
+        current.setMediaItem(item)
+        current.prepare()
+        current.play()
+        refresh()
+    }
+
+    fun togglePlayPause() {
+        val current = controller ?: return
+        if (current.isPlaying) current.pause() else current.play()
+        refresh()
+    }
+
+    fun next() {
+        controller?.seekToNextMediaItem()
+        refresh()
+    }
+
+    fun previous() {
+        val current = controller ?: return
+        if (current.currentPosition > 4000L) current.seekTo(0L) else current.seekToPreviousMediaItem()
+        refresh()
+    }
+
+    fun seekTo(positionMs: Long) {
+        controller?.seekTo(positionMs)
+        refresh()
+    }
+
+    fun toggleShuffle() {
+        val current = controller ?: return
+        current.shuffleModeEnabled = !current.shuffleModeEnabled
+        refresh()
+    }
+
+    fun cycleRepeat() {
+        val current = controller ?: return
+        current.repeatMode = when (current.repeatMode) {
+            Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+            Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+            else -> Player.REPEAT_MODE_OFF
+        }
+        refresh()
+    }
+
+    private fun songItem(song: Song): MediaItem =
+        MediaItem.Builder()
+            .setMediaId(song.id.toString())
+            .setUri(song.uri)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(song.displayTitle)
+                    .setArtist(song.displayArtist)
+                    .setAlbumTitle(song.displayAlbum)
+                    .setArtworkUri(ArtworkProvider.uriFor(song.id))
+                    .setIsBrowsable(false)
+                    .setIsPlayable(true)
+                    .build(),
+            )
+            .build()
+
+    private fun refresh() {
+        val current = controller
+        if (current == null) {
+            _state.value = NowPlayingState(connected = false)
+            return
+        }
+
+        val metadata = current.currentMediaItem?.mediaMetadata
+        val mediaId = current.currentMediaItem?.mediaId.orEmpty()
+        val isRadio = mediaId.startsWith("radio:")
+        val songId = if (!isRadio && mediaId.isNotBlank()) mediaId.toLongOrNull() else null
+        val duration = current.duration.takeIf { it > 0L } ?: 0L
+
+        _state.value = NowPlayingState(
+            connected = true,
+            hasItem = current.currentMediaItem != null,
+            isPlaying = current.isPlaying,
+            isBuffering = current.playbackState == Player.STATE_BUFFERING,
+            title = metadata?.title?.toString().orEmpty(),
+            subtitle = metadata?.artist?.toString().orEmpty(),
+            artworkSongId = songId,
+            songId = songId,
+            isRadio = isRadio,
+            positionMs = current.currentPosition.coerceAtLeast(0L),
+            durationMs = duration,
+            shuffle = current.shuffleModeEnabled,
+            repeatMode = current.repeatMode,
+        )
+        updateTicker()
+    }
+
+    private fun updateTicker() {
+        val playing = _state.value.isPlaying && !_state.value.isRadio
+        if (playing && ticker == null) {
+            ticker = scope?.launch {
+                while (isActive) {
+                    val current = controller
+                    if (current == null || !current.isPlaying) break
+                    _state.value = _state.value.copy(
+                        positionMs = current.currentPosition.coerceAtLeast(0L),
+                        durationMs = current.duration.takeIf { it > 0L } ?: _state.value.durationMs,
+                    )
+                    delay(500L)
+                }
+                ticker = null
+            }
+        } else if (!playing) {
+            ticker?.cancel()
+            ticker = null
+        }
+    }
+}
