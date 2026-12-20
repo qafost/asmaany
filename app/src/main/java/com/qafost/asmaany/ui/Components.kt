@@ -285,7 +285,9 @@ fun SongMediaRow(
     MediaRow(
         songId = song.id,
         title = song.displayTitle,
-        subtitle = "${song.displayArtist} · ${formatDuration(song.durationMs)}",
+        subtitle = listOf(song.displayArtist, formatDuration(song.durationMs))
+            .filter { it.isNotBlank() }
+            .joinToString(" · "),
         onClick = onClick,
         onPlay = onPlay,
         isCurrent = nowPlaying.songId == song.id,

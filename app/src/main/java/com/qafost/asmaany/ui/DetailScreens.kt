@@ -196,7 +196,7 @@ fun SongPickerDialog(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                song.displayArtist,
+                                song.displayArtist.ifBlank { formatDuration(song.durationMs) },
                                 style = MaterialTheme.typography.labelSmall,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
