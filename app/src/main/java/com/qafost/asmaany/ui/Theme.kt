@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.qafost.asmaany.R
@@ -108,7 +109,12 @@ val AccentSoft: Color
 val SoftButton: Color
     @Composable get() = LocalPalette.current.softButton
 
-val Arabic = FontFamily(Font(R.font.alexandria))
+val Arabic = FontFamily(
+    Font(R.font.alexandria, weight = FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
+    Font(R.font.alexandria, weight = FontWeight.Medium, variationSettings = FontVariation.Settings(FontVariation.weight(500))),
+    Font(R.font.alexandria, weight = FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(600))),
+    Font(R.font.alexandria, weight = FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
+)
 
 @Composable
 private fun scheme(palette: Palette) = if (palette.isDark) {
@@ -145,8 +151,8 @@ private fun typography(palette: Palette) = Typography(
     headlineMedium = TextStyle(fontFamily = Arabic, fontWeight = FontWeight.Bold, fontSize = 25.sp, lineHeight = 33.sp, color = palette.textPrimary),
     titleLarge = TextStyle(fontFamily = Arabic, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 26.sp, color = palette.textPrimary),
     titleMedium = TextStyle(fontFamily = Arabic, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 22.sp, color = palette.textPrimary),
-    bodyMedium = TextStyle(fontFamily = Arabic, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 20.sp, color = palette.textSecondary),
-    labelSmall = TextStyle(fontFamily = Arabic, fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 16.sp, color = palette.textTertiary),
+    bodyMedium = TextStyle(fontFamily = Arabic, fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 20.sp, color = palette.textSecondary),
+    labelSmall = TextStyle(fontFamily = Arabic, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 16.sp, color = palette.textTertiary),
 )
 
 @Composable

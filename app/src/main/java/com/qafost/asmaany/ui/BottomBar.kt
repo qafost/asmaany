@@ -55,7 +55,7 @@ fun TarabBottomBar(selected: Int, onSelect: (Int) -> Unit) {
             .clip(CircleShape)
             .background(
                 androidx.compose.ui.graphics.Brush.verticalGradient(
-                    listOf(Color.Transparent, Ink.copy(alpha = 0.42f)),
+                    listOf(Color.Transparent, Ink.copy(alpha = 0.20f)),
                 ),
             )
             .padding(horizontal = 10.dp, vertical = 6.dp),
@@ -100,7 +100,10 @@ fun TarabBottomBar(selected: Int, onSelect: (Int) -> Unit) {
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = item.label,
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 10.sp),
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontSize = 10.sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        ),
                         color = tint,
                     )
                 }
