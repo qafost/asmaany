@@ -141,12 +141,12 @@ private fun scheme(palette: Palette) = if (palette.isDark) {
 
 @Composable
 private fun typography(palette: Palette) = Typography(
-    displayLarge = TextStyle(Arabic, FontWeight.Bold, 30.sp, lineHeight = 38.sp, color = palette.textPrimary),
-    headlineMedium = TextStyle(Arabic, FontWeight.Bold, 25.sp, lineHeight = 33.sp, color = palette.textPrimary),
-    titleLarge = TextStyle(Arabic, FontWeight.Bold, 18.sp, lineHeight = 26.sp, color = palette.textPrimary),
-    titleMedium = TextStyle(Arabic, FontWeight.SemiBold, 15.sp, lineHeight = 22.sp, color = palette.textPrimary),
-    bodyMedium = TextStyle(Arabic, FontWeight.Normal, 13.sp, lineHeight = 20.sp, color = palette.textSecondary),
-    labelSmall = TextStyle(Arabic, FontWeight.Medium, 11.sp, lineHeight = 16.sp, color = palette.textTertiary),
+    displayLarge = TextStyle(fontFamily = Arabic, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 38.sp, color = palette.textPrimary),
+    headlineMedium = TextStyle(fontFamily = Arabic, fontWeight = FontWeight.Bold, fontSize = 25.sp, lineHeight = 33.sp, color = palette.textPrimary),
+    titleLarge = TextStyle(fontFamily = Arabic, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 26.sp, color = palette.textPrimary),
+    titleMedium = TextStyle(fontFamily = Arabic, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 22.sp, color = palette.textPrimary),
+    bodyMedium = TextStyle(fontFamily = Arabic, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 20.sp, color = palette.textSecondary),
+    labelSmall = TextStyle(fontFamily = Arabic, fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 16.sp, color = palette.textTertiary),
 )
 
 @Composable

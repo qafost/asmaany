@@ -143,6 +143,7 @@ fun PlayerScreen(
                     onShuffle = onShuffle,
                     onOpenTimer = { showTimer = true },
                     onTapArt = { cardLayout = true },
+                    voiceHint = voiceHint,
                 )
             }
         }
@@ -212,6 +213,7 @@ private fun CircleLayout(
     onShuffle: () -> Unit,
     onOpenTimer: () -> Unit,
     onTapArt: () -> Unit,
+    voiceHint: String?,
 ) {
     Column(Modifier.fillMaxSize()) {
         Spacer(Modifier.height(18.dp))
