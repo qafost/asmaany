@@ -223,13 +223,13 @@ private fun CircleLayout(
     voiceHint: String?,
 ) {
     Column(Modifier.fillMaxSize()) {
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.weight(1f))
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Artwork(
                 songId = state.artworkSongId,
                 seed = state.title,
                 modifier = Modifier
-                    .fillMaxWidth(0.92f)
+                    .fillMaxWidth(0.78f)
                     .aspectRatio(1f)
                     .clickable(onClick = onTapArt),
                 shape = CircleShape,
@@ -264,18 +264,17 @@ private fun CircleLayout(
             textAlign = TextAlign.Center,
         )
 
-        Spacer(Modifier.weight(0.5f))
+        Spacer(Modifier.height(20.dp))
 
         if (state.isRadio) {
             LiveNowCard(state = state)
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(18.dp))
         }
 
         if (!state.isRadio) {
             SeekRow(state = state, onSeek = onSeek)
+            Spacer(Modifier.height(18.dp))
         }
-        Spacer(Modifier.weight(1f))
-        Spacer(Modifier.height(10.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -563,14 +562,6 @@ private fun LiveNowCard(state: NowPlayingState) {
                 .background(Color(0xFFFF4D4F).copy(alpha = alpha)),
         )
         Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
-            Text("بيتشغّل الآن", style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = state.subtitle.ifBlank { "بث مباشر" },
-                style = MaterialTheme.typography.labelSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        Text("بيتشغّل الآن", style = MaterialTheme.typography.titleMedium)
     }
 }

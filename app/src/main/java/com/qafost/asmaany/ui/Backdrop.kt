@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -117,8 +118,12 @@ fun GradientBackdrop(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val animatedPrimary by animateColorAsState(primary, tween(700), label = "backdropPrimary")
-    val animatedSecondary by animateColorAsState(secondary, tween(700), label = "backdropSecondary")
+    val isDark = LocalPalette.current.isDark
+    // في الثيم النهاري بنغسل ألوان الغلاف ناحية الأبيض بدل ما تطلع موحلة
+    val primaryWashed = if (isDark) primary else lerp(primary, Color.White, 0.82f)
+    val secondaryWashed = if (isDark) secondary else lerp(secondary, Color.White, 0.88f)
+    val animatedPrimary by animateColorAsState(primaryWashed, tween(700), label = "backdropPrimary")
+    val animatedSecondary by animateColorAsState(secondaryWashed, tween(700), label = "backdropSecondary")
     val configuration = LocalConfiguration.current
     val widthDp = configuration.screenWidthDp.dp
 
@@ -128,7 +133,7 @@ fun GradientBackdrop(
                 .fillMaxSize()
                 .background(
                     Brush.radialGradient(
-                        colors = listOf(animatedPrimary.copy(alpha = 0.55f), Color.Transparent),
+                        colors = listOf(animatedPrimary.copy(alpha = if (isDark) 0.55f else 0.85f), Color.Transparent),
                         center = Offset(x = 0f, y = 0f),
                         radius = widthDp.value * 3.4f,
                     ),

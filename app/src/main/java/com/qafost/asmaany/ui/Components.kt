@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -72,12 +73,19 @@ fun Artwork(
         bitmap = if (songId != null) app.library.artworkById(songId) else null
     }
 
-    Box(
+    val isDarkTheme = LocalPalette.current.isDark
+    BoxWithConstraints(
         modifier = modifier
             .clip(shape)
-            .background(placeholderBrush(seed.ifBlank { songId?.toString().orEmpty() })),
+            .background(
+                placeholderBrush(
+                    seed = seed.ifBlank { songId?.toString().orEmpty() },
+                    isDark = isDarkTheme,
+                ),
+            ),
         contentAlignment = Alignment.Center,
     ) {
+        val letterSize = (maxWidth.value * 0.36f).sp
         val current = bitmap
         if (current != null) {
             Image(
@@ -91,7 +99,7 @@ fun Artwork(
                 text = initial,
                 color = Color.White.copy(alpha = 0.92f),
                 style = MaterialTheme.typography.displayLarge.copy(
-                    fontSize = (iconSize.value * 2.2f).sp,
+                    fontSize = letterSize,
                     fontWeight = FontWeight.Bold,
                 ),
             )
@@ -106,14 +114,16 @@ fun Artwork(
     }
 }
 
-private fun placeholderBrush(seed: String): Brush {
-    // ألوان مشتقة من الاسم: كل اسم بياخد درجة مختلفة، مش رمادي فاضي
+private fun placeholderBrush(seed: String, isDark: Boolean): Brush {
+    // ألوان مشتقة من الاسم: أفتح وأكتر تشبع في النهاري، وأغمق في الليلي
     val hue = (abs(seed.hashCode()) % 360).toFloat()
+    val lightness = if (isDark) 0.4f else 0.64f
+    val saturation = if (isDark) 0.42f else 0.55f
     val palettes = listOf(
-        listOf(Color.hsl(hue, 0.42f, 0.42f), Color.hsl((hue + 28f) % 360f, 0.5f, 0.24f)),
-        listOf(Color.hsl((hue + 40f) % 360f, 0.38f, 0.4f), Color.hsl((hue + 80f) % 360f, 0.45f, 0.22f)),
-        listOf(Color.hsl((hue + 150f) % 360f, 0.35f, 0.4f), Color.hsl((hue + 190f) % 360f, 0.45f, 0.23f)),
-        listOf(Color.hsl((hue + 220f) % 360f, 0.4f, 0.42f), Color.hsl((hue + 250f) % 360f, 0.5f, 0.24f)),
+        listOf(Color.hsl(hue, saturation, lightness), Color.hsl((hue + 28f) % 360f, saturation, lightness - 0.14f)),
+        listOf(Color.hsl((hue + 40f) % 360f, saturation, lightness), Color.hsl((hue + 80f) % 360f, saturation, lightness - 0.16f)),
+        listOf(Color.hsl((hue + 150f) % 360f, saturation, lightness), Color.hsl((hue + 190f) % 360f, saturation, lightness - 0.15f)),
+        listOf(Color.hsl((hue + 220f) % 360f, saturation, lightness), Color.hsl((hue + 250f) % 360f, saturation, lightness - 0.14f)),
     )
     val palette = palettes[abs(seed.hashCode()) % palettes.size]
     return Brush.linearGradient(palette)
