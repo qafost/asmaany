@@ -128,14 +128,14 @@ private fun ThemeOption(
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = if (selected) Accent else TextSecondary,
+            tint = if (selected) AccentText else TextSecondary,
             modifier = Modifier.size(22.dp),
         )
         Spacer(Modifier.height(8.dp))
         Text(
             label,
             style = MaterialTheme.typography.titleMedium,
-            color = if (selected) Accent else TextSecondary,
+            color = if (selected) AccentText else TextSecondary,
         )
     }
 }

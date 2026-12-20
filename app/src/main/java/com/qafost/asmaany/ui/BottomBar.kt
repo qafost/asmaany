@@ -66,7 +66,7 @@ fun TarabBottomBar(selected: Int, onSelect: (Int) -> Unit) {
                 label = "tabBg",
             )
             val tint by animateColorAsState(
-                if (active) Accent else TextSecondary,
+                if (active) AccentText else TextSecondary,
                 tween(220),
                 label = "tabTint",
             )

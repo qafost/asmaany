@@ -31,6 +31,7 @@ data class Palette(
     val textSecondary: Color,
     val textTertiary: Color,
     val accent: Color,
+    val accentText: Color,
     val accentOn: Color,
     val accentSoft: Color,
     val softButton: Color,
@@ -45,6 +46,7 @@ val DarkPalette = Palette(
     textSecondary = Color(0xFF9C9CA4),
     textTertiary = Color(0xFF6E6E78),
     accent = Color(0xFF2F6BFF),
+    accentText = Color(0xFF8FB2FF),
     accentOn = Color(0xFFFFFFFF),
     accentSoft = Color(0xFF1A2A50),
     softButton = Color(0x12FFFFFF),
@@ -57,10 +59,11 @@ val LightPalette = Palette(
     surfaceAlt = Color(0xFFEBEDF2),
     textPrimary = Color(0xFF0D0F14),
     textSecondary = Color(0xFF525863),
-    textTertiary = Color(0xFF7C828E),
+    textTertiary = Color(0xFF5F6672),
     accent = Color(0xFF2F6BFF),
+    accentText = Color(0xFF1F4CCB),
     accentOn = Color(0xFFFFFFFF),
-    accentSoft = Color(0xFFDCE6FF),
+    accentSoft = Color(0xFFE4EBFF),
     softButton = Color(0x0F0D0F14),
     isDark = false,
 )
@@ -87,6 +90,10 @@ val TextTertiary: Color
 
 val Accent: Color
     @Composable get() = LocalPalette.current.accent
+
+/** الأكسنت لما يتكتب كنص/أيقونة على خلفية أكسنت فاتحة — أغمق في النهاري وأفتح في الليلي. */
+val AccentText: Color
+    @Composable get() = LocalPalette.current.accentText
 
 val AccentDim: Color
     @Composable get() = LocalPalette.current.accent
