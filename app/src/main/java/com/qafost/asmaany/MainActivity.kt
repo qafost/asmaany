@@ -263,7 +263,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
 
     LaunchedEffect(screenRequest, songs) {
         val target = screenRequest ?: return@LaunchedEffect
-        if (songs.isEmpty() && target != "home") return@LaunchedEffect
+        if (songs.isEmpty() && target == "player") return@LaunchedEffect
         when (target) {
             "player" -> {
                 if (songs.isNotEmpty()) PlayerHub.playSongs(songs, 0)
