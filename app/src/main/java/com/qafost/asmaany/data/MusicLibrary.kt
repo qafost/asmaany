@@ -35,7 +35,10 @@ class MusicLibrary(context: Context) {
             MediaStore.Audio.Media.YEAR,
             MediaStore.Audio.Media.DATE_ADDED,
         )
-        val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
+        // متسامحين مع IS_MUSIC: بعض الملفات بيجيلها NULL من ماسح الميديا،
+        // فبنقبل غير الصفر أو NULL، وبعدين بنفلتر المدة والمسار في الكود.
+        val selection = "(${MediaStore.Audio.Media.IS_MUSIC} != 0 OR ${MediaStore.Audio.Media.IS_MUSIC} IS NULL)" +
+            " AND ${MediaStore.Audio.Media.DURATION} >= 15000"
         val songs = ArrayList<Song>(256)
 
         appContext.contentResolver.query(collection, projection, selection, null, null)?.use { cursor ->
@@ -49,7 +52,16 @@ class MusicLibrary(context: Context) {
             val yearCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.YEAR)
             val addedCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
 
+            val pathCol = cursor.getColumnIndex(MediaStore.Audio.Media.DATA)
             while (cursor.moveToNext()) {
+                val path = if (pathCol >= 0) cursor.getString(pathCol).orEmpty() else ""
+                if (path.contains("/Ringtones/", true) ||
+                    path.contains("/Notifications/", true) ||
+                    path.contains("/Alarms/", true) ||
+                    path.contains("/ui/", true)
+                ) {
+                    continue
+                }
                 val id = cursor.getLong(idCol)
                 songs += Song(
                     id = id,

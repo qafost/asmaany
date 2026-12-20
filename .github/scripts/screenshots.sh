@@ -23,7 +23,7 @@ gen() {
       -frames:v 1 "samples/$dir/cover.png"
   fi
   ffmpeg -y -loglevel error \
-    -f lavfi -i "sine=frequency=$((180 + idx * 41)):duration=10" \
+    -f lavfi -i "sine=frequency=$((180 + idx * 41)):duration=30" \
     -i "samples/$dir/cover.png" \
     -map 0:a -map 1:v -c:v mjpeg -id3v2_version 3 \
     -metadata title="$title" -metadata artist="$artist" -metadata album="$album" \
@@ -90,6 +90,9 @@ if [ "$COUNT" -lt 1 ]; then
   echo "  بعد الـreboot MediaStore فيه: $COUNT أغنية"
 fi
 
+echo "--- تفاصيل اللي في MediaStore:"
+adb shell content query --uri content://media/external/audio/media --projection _id:is_music:duration:title 2>&1 | head -12 || true
+
 echo "== 3/5 تثبيت التطبيق =="
 adb install -r "$APK"
 adb shell pm grant "$PACKAGE" android.permission.READ_MEDIA_AUDIO || true
@@ -104,7 +107,10 @@ shot() {
 
 echo "== 4/5 تصوير الشاشات =="
 adb shell am start -n "$PACKAGE/.MainActivity" > /dev/null
-shot 01-home 7
+sleep 8
+echo "--- logcat من التطبيق:"
+adb logcat -d -t 200 2>/dev/null | grep -iE "asmaany|AndroidRuntime" | tail -15 || true
+shot 01-home 2
 
 adb shell am start -n "$PACKAGE/.MainActivity" --es screen library > /dev/null
 shot 02-library 4
