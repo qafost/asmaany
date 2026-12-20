@@ -18,9 +18,12 @@ val InkSoft = Color(0xFF101013)
 val Card = Color(0xFF16161A)
 val CardSoft = Color(0xFF1E1E23)
 
-/** لون واحد رئيسي للتطبيق: أخضر ليموني. */
-val Accent = Color(0xFFC9F24B)
-val AccentDim = Color(0xFF9CBE2F)
+/**
+ * لون التطبيق الرئيسي — مكان واحد بس.
+ * لو اتغير، كل الشاشات بتتغير معاه (الزرار الكبير، الشيبس، القلب، الشريط السفلي، شريط التقدم).
+ */
+val Accent = Color(0xFF2F6BFF)
+val AccentDim = Color(0xFF1F4FC4)
 
 val TextPrimary = Color(0xFFF6F6F3)
 val TextSecondary = Color(0xFF9C9CA4)
