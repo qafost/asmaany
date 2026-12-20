@@ -173,5 +173,8 @@ shot 14-settings-dark 4
 adb shell am start -n "$PACKAGE/.MainActivity" --es theme dark --es screen radio-player > /dev/null
 shot 15-player-dark 9
 
+adb shell am start -n "$PACKAGE/.MainActivity" --es theme dark --es screen radio > /dev/null
+shot 16-radio-dark 4
+
 echo "== 5/5 خلاص =="
 ls -la "$OUT"
