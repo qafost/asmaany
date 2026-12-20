@@ -150,5 +150,13 @@ shot 11-player-radio-light 9
 adb shell am start -n "$PACKAGE/.MainActivity" --es theme light --es screen settings > /dev/null
 shot 12-settings-light 4
 
+echo "--- الثيم الليلي (فرض) ---"
+adb shell am start -n "$PACKAGE/.MainActivity" --es theme dark --es screen home > /dev/null
+shot 13-home-dark 4
+adb shell am start -n "$PACKAGE/.MainActivity" --es theme dark --es screen settings > /dev/null
+shot 14-settings-dark 4
+adb shell am start -n "$PACKAGE/.MainActivity" --es theme dark --es screen radio-player > /dev/null
+shot 15-player-dark 9
+
 echo "== 5/5 خلاص =="
 ls -la "$OUT"
