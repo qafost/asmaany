@@ -2,6 +2,7 @@ package com.qafost.asmaany.ui.design
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -95,21 +96,46 @@ fun EditorialPlayer(
                 )
             }
 
-            // الغلاف بيتمدد لحد ما يلمس الاسم — مفيش مساحة ميتة
-            BoxWithConstraints(
+            // الغلاف مربع بعرض الشاشة — نفس شكل أغلفة الألبومات، مفيش تمديد ولا تشويه
+            EdCover(
+                songId = state.artworkSongId,
+                seed = state.title,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+                    .padding(top = 6.dp),
+                corner = 20.dp,
+            )
+
+            // حقائق سريعة تحت الغلاف: المدة ونوع المصدر وزر «التالي في القايمة»
+            Row(
                 Modifier
                     .fillMaxWidth()
-                    .weight(1f),
-                contentAlignment = Alignment.Center,
+                    .padding(top = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                val side = min(maxWidth.value, maxHeight.value)
-                EdCover(
-                    songId = state.artworkSongId,
-                    seed = state.title,
-                    modifier = Modifier.size(side.dp),
-                    corner = 4.dp,
+                EdCaps(
+                    listOf(
+                        if (state.durationMs > 0) formatDuration(state.durationMs) else "بث مباشر",
+                        if (state.isRadio) "راديو" else "من تليفونك",
+                    ).joinToString(" · "),
+                    color = ed.inkFaint,
                 )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    EdCaps("التالي", color = ed.copperInk)
+                    Spacer(Modifier.width(6.dp))
+                    EdIcon(
+                        icon = EdIcons.Next,
+                        contentDescription = "التالي في القايمة",
+                        tint = ed.copperInk,
+                        size = 15.dp,
+                        onClick = onNext,
+                    )
+                }
             }
+
+            Spacer(Modifier.weight(1f))
 
             Row(
                 Modifier
@@ -191,11 +217,14 @@ fun EditorialPlayer(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 TextAction(repeatLabel(state.repeatMode), onRepeat, active = state.repeatMode != 0)
-                TextAction(if (state.sleepTimerEndsAt > 0L) "مؤقت شغال" else "مؤقت النوم") {
-                    showTimer = true
-                }
+                TextAction(
+                    label = if (state.sleepTimerEndsAt > 0L) "مؤقت شغال" else "مؤقت النوم",
+                    onClick = { showTimer = true },
+                )
                 TextAction("أوامر صوتية", onVoice)
             }
+
+            Spacer(Modifier.weight(1f))
         }
     }
 

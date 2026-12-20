@@ -568,7 +568,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                             onToggle = { PlayerHub.togglePlayPause() },
                         )
 
-                        else -> HomeScreen(
+                        else -> EditorialHome(
                             songs = songs,
                             albums = albums,
                             artists = artists,

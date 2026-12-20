@@ -89,19 +89,19 @@ object EdIcons {
         stroke { circle(12f, 12f, 2.2f) }
         stroke {
             moveTo(7.6f, 7.6f)
-            quadraticBezierTo(5.2f, 12f, 7.6f, 16.4f)
+            quadTo(5.2f, 12f, 7.6f, 16.4f)
         }
         stroke {
             moveTo(16.4f, 7.6f)
-            quadraticBezierTo(18.8f, 12f, 16.4f, 16.4f)
+            quadTo(18.8f, 12f, 16.4f, 16.4f)
         }
         stroke {
             moveTo(4.8f, 4.8f)
-            quadraticBezierTo(1.2f, 12f, 4.8f, 19.2f)
+            quadTo(1.2f, 12f, 4.8f, 19.2f)
         }
         stroke {
             moveTo(19.2f, 4.8f)
-            quadraticBezierTo(22.8f, 12f, 19.2f, 19.2f)
+            quadTo(22.8f, 12f, 19.2f, 19.2f)
         }
     }
 
@@ -166,12 +166,12 @@ object EdIcons {
     val Heart: ImageVector = build("heart") {
         stroke {
             moveTo(12f, 19.6f)
-            cubicTo(9.4f, 17.8f, 5.2f, 14.6f, 5.2f, 10.6f)
-            cubicTo(5.2f, 8.3f, 7f, 6.6f, 9.1f, 6.6f)
-            cubicTo(10.5f, 6.6f, 11.5f, 7.4f, 12f, 8.3f)
-            cubicTo(12.5f, 7.4f, 13.5f, 6.6f, 14.9f, 6.6f)
-            cubicTo(17f, 6.6f, 18.8f, 8.3f, 18.8f, 10.6f)
-            cubicTo(18.8f, 14.6f, 14.6f, 17.8f, 12f, 19.6f)
+            curveTo(9.4f, 17.8f, 5.2f, 14.6f, 5.2f, 10.6f)
+            curveTo(5.2f, 8.3f, 7f, 6.6f, 9.1f, 6.6f)
+            curveTo(10.5f, 6.6f, 11.5f, 7.4f, 12f, 8.3f)
+            curveTo(12.5f, 7.4f, 13.5f, 6.6f, 14.9f, 6.6f)
+            curveTo(17f, 6.6f, 18.8f, 8.3f, 18.8f, 10.6f)
+            curveTo(18.8f, 14.6f, 14.6f, 17.8f, 12f, 19.6f)
             close()
         }
     }
@@ -228,12 +228,12 @@ object EdIcons {
     val Moon: ImageVector = build("moon") {
         stroke {
             moveTo(19f, 15.2f)
-            cubicTo(17.6f, 16.1f, 15.9f, 16.6f, 14.1f, 16.6f)
-            cubicTo(9.6f, 16.6f, 6f, 13f, 6f, 8.5f)
-            cubicTo(6f, 7.3f, 6.2f, 6.2f, 6.7f, 5.2f)
-            cubicTo(4.5f, 6.7f, 3.2f, 9.2f, 3.2f, 12f)
-            cubicTo(3.2f, 16.4f, 6.8f, 20f, 11.2f, 20f)
-            cubicTo(14.3f, 20f, 17.1f, 18.2f, 18.4f, 15.6f)
+            curveTo(17.6f, 16.1f, 15.9f, 16.6f, 14.1f, 16.6f)
+            curveTo(9.6f, 16.6f, 6f, 13f, 6f, 8.5f)
+            curveTo(6f, 7.3f, 6.2f, 6.2f, 6.7f, 5.2f)
+            curveTo(4.5f, 6.7f, 3.2f, 9.2f, 3.2f, 12f)
+            curveTo(3.2f, 16.4f, 6.8f, 20f, 11.2f, 20f)
+            curveTo(14.3f, 20f, 17.1f, 18.2f, 18.4f, 15.6f)
             close()
         }
     }

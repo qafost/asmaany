@@ -76,9 +76,11 @@ val LocalEd = staticCompositionLocalOf { EdDark }
 
 /** مسافات موحّدة: 24 حرف الشاشة، 16 بين العناصر، 12 جوه الكتل. */
 object EdSpace {
-    val screenX = 24.dp
-    val section = 26.dp
-    val item = 16.dp
+    val screenX = 20.dp
+    /** بين قسم وقسم. */
+    val section = 32.dp
+    /** بين عنوان القسم ومحتواه. */
+    val item = 12.dp
     val tight = 10.dp
     val pillHeight = 80.dp
     val pillSide = 20.dp

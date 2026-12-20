@@ -87,22 +87,28 @@ fun EditorialHome(
                         trailing = "الكل",
                     )
                 }
-                item {
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = EdSpace.screenX),
-                        horizontalArrangement = Arrangement.spacedBy(18.dp),
-                        modifier = Modifier.padding(top = 10.dp),
+                itemsIndexed(albums.chunked(2), key = { _, pair -> pair.first().id }) { row, pair ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                start = EdSpace.screenX,
+                                end = EdSpace.screenX,
+                                top = if (row == 0) EdSpace.item else 20.dp,
+                            ),
+                        horizontalArrangement = Arrangement.spacedBy(EdSpace.item),
                     ) {
-                        items(albums, key = { it.id }) { album ->
+                        pair.forEach { album ->
                             EdCoverTile(
                                 songId = album.artSong?.id,
                                 seed = album.name,
                                 title = album.name,
                                 subtitle = album.artist,
-                                size = 148.dp,
+                                modifier = Modifier.weight(1f),
                                 onClick = { onOpenAlbum(album) },
                             )
                         }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }
@@ -118,7 +124,7 @@ fun EditorialHome(
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = EdSpace.screenX),
                         horizontalArrangement = Arrangement.spacedBy(20.dp),
-                        modifier = Modifier.padding(top = 14.dp),
+                        modifier = Modifier.padding(top = EdSpace.item),
                     ) {
                         items(artists, key = { it.name }) { artist ->
                             EdArtistCircle(
@@ -149,6 +155,7 @@ fun EditorialHome(
                             .joinToString(" · "),
                         durationMs = song.durationMs,
                         playing = nowPlaying.songId == song.id,
+                        coverSongId = song.id,
                         onClick = { onPlaySong(song) },
                     )
                 }
@@ -187,7 +194,7 @@ private fun NowPlayingHero(state: NowPlayingState) {
             songId = state.artworkSongId,
             seed = state.title,
             modifier = Modifier.size(150.dp),
-            corner = 4.dp,
+            corner = 20.dp,
         )
         Spacer(Modifier.width(18.dp))
         Column(Modifier.weight(1f)) {
@@ -240,7 +247,7 @@ private fun AlbumHero(album: Album, onPlay: () -> Unit) {
             songId = album.artSong?.id,
             seed = album.name,
             modifier = Modifier.size(150.dp),
-            corner = 4.dp,
+            corner = 20.dp,
         )
         Spacer(Modifier.width(18.dp))
         Column(Modifier.weight(1f)) {
@@ -278,7 +285,7 @@ private fun AlbumHero(album: Album, onPlay: () -> Unit) {
 fun EdAlbumRow(albums: List<Album>, onOpenAlbum: (Album) -> Unit) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = EdSpace.screenX),
-        horizontalArrangement = Arrangement.spacedBy(18.dp),
+        horizontalArrangement = Arrangement.spacedBy(EdSpace.item),
     ) {
         items(albums, key = { it.id }) { album ->
             EdCoverTile(
@@ -299,7 +306,7 @@ fun EdArtistRow(artists: List<Artist>, onOpenArtist: (Artist) -> Unit) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = EdSpace.screenX),
         horizontalArrangement = Arrangement.spacedBy(20.dp),
-        modifier = Modifier.padding(top = 14.dp),
+        modifier = Modifier.padding(top = EdSpace.item),
     ) {
         items(artists, key = { it.name }) { artist ->
             EdArtistCircle(name = artist.name, size = 76.dp, onClick = { onOpenArtist(artist) })

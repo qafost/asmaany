@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -99,7 +101,7 @@ fun EdCover(
     songId: Long?,
     seed: String,
     modifier: Modifier = Modifier,
-    corner: Dp = 6.dp,
+    corner: Dp = 20.dp,
     iconSize: Dp = 22.dp,
 ) {
     val shape = RoundedCornerShape(corner)
@@ -125,6 +127,7 @@ fun EdTrackRow(
     durationMs: Long,
     modifier: Modifier = Modifier,
     playing: Boolean = false,
+    coverSongId: Long? = null,
     onClick: () -> Unit,
 ) {
     val ed = LocalEd.current
@@ -143,6 +146,16 @@ fun EdTrackRow(
                 modifier = Modifier.width(24.dp),
             )
             Spacer(Modifier.width(10.dp))
+        }
+        if (coverSongId != null) {
+            EdCover(
+                songId = coverSongId,
+                seed = title,
+                modifier = Modifier.size(40.dp),
+                corner = 20.dp,
+                iconSize = 14.dp,
+            )
+            Spacer(Modifier.width(12.dp))
         }
         Column(Modifier.weight(1f)) {
             Text(
@@ -374,14 +387,16 @@ fun EdPillBar(
                             tint = if (active) ed.copperInk else ed.inkFaint,
                             modifier = Modifier.size(22.dp),
                         )
-                        if (active) {
-                            Text(
-                                text = tab.label,
-                                style = EdType.caps.copy(fontSize = 9.sp, letterSpacing = 0.sp),
-                                color = ed.copperInk,
-                                modifier = Modifier.padding(top = 3.dp),
-                            )
-                        }
+                        Text(
+                            text = tab.label,
+                            style = EdType.caps.copy(
+                                fontSize = 9.sp,
+                                letterSpacing = 0.sp,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                            ),
+                            color = if (active) ed.copperInk else ed.inkDim,
+                            modifier = Modifier.padding(top = 3.dp),
+                        )
                     }
                 }
             }
@@ -429,12 +444,19 @@ fun EdCoverTile(
     seed: String,
     title: String,
     subtitle: String?,
-    size: Dp,
+    size: Dp? = null,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val ed = LocalEd.current
-    Column(Modifier.width(size).clickable(onClick = onClick)) {
-        EdCover(songId = songId, seed = seed, modifier = Modifier.size(size), corner = 4.dp)
+    val box = if (size != null) {
+        Modifier.size(size)
+    } else {
+        Modifier.fillMaxWidth().aspectRatio(1f)
+    }
+    val base = if (size != null) Modifier.width(size) else Modifier.fillMaxWidth()
+    Column(base.then(modifier).clickable(onClick = onClick)) {
+        EdCover(songId = songId, seed = seed, modifier = box, corner = 20.dp)
         Text(
             text = title,
             style = EdType.title,

@@ -41,7 +41,7 @@ import com.qafost.asmaany.data.Playlist
 import com.qafost.asmaany.data.RadioStation
 import com.qafost.asmaany.data.Song
 import com.qafost.asmaany.player.NowPlayingState
-import com.qafost.asmaany.ui.ArabicText
+import com.qafost.asmaany.data.ArabicText
 import com.qafost.asmaany.ui.rememberArtColors
 import com.qafost.asmaany.ui.smartPlaylists
 
@@ -129,6 +129,7 @@ fun EditorialLibrary(
                                 subtitle = song.displayArtist,
                                 durationMs = song.durationMs,
                                 playing = nowPlaying.songId == song.id,
+                                coverSongId = song.id,
                                 onClick = { onPlaySong(song) },
                             )
                         }
@@ -171,7 +172,7 @@ fun EditorialLibrary(
                                 songId = album.artSong?.id,
                                 seed = album.name,
                                 modifier = Modifier.size(52.dp),
-                                corner = 3.dp,
+                                corner = 20.dp,
                                 iconSize = 16.dp,
                             )
                             Spacer(Modifier.width(14.dp))
