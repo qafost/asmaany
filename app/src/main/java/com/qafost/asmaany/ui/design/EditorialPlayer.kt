@@ -122,9 +122,23 @@ fun EditorialPlayer(
                     ).joinToString(" · "),
                     color = ed.inkFaint,
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    EdCaps("التالي", color = ed.copperInk)
-                    Spacer(Modifier.width(6.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    Column(horizontalAlignment = Alignment.End) {
+                        EdCaps("التالي", color = ed.copperInk)
+                        if (state.nextTitle.isNotBlank()) {
+                            Text(
+                                text = state.nextTitle,
+                                style = EdType.meta,
+                                color = ed.inkDim,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(8.dp))
                     EdIcon(
                         icon = EdIcons.Next,
                         contentDescription = "التالي في القايمة",
@@ -209,10 +223,14 @@ fun EditorialPlayer(
                 EdIcon(EdIcons.Next, "التالي", tint = ed.ink, size = 26.dp, onClick = onNext)
             }
 
+            Spacer(Modifier.weight(1f))
+
+            EdRule()
+
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .padding(top = 6.dp, bottom = 8.dp),
+                    .padding(top = 10.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -223,8 +241,6 @@ fun EditorialPlayer(
                 )
                 TextAction("أوامر صوتية", onVoice)
             }
-
-            Spacer(Modifier.weight(1f))
         }
     }
 

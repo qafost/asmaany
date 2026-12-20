@@ -37,6 +37,9 @@ data class NowPlayingState(
     val repeatMode: Int = Player.REPEAT_MODE_OFF,
     /** لو مؤقت النوم شغال: الوقت اللي هيقف عنده بالمللي ثانية، وإلا صفر. */
     val sleepTimerEndsAt: Long = 0L,
+    /** اسم الأغنية الجاية في القايمة، فاضي لو مفيش. */
+    val nextTitle: String = "",
+    val nextSubtitle: String = "",
 )
 
 /**
@@ -238,6 +241,10 @@ object PlayerHub {
         val isRadio = mediaId.startsWith("radio:")
         val songId = if (!isRadio && mediaId.isNotBlank()) mediaId.toLongOrNull() else null
         val duration = current.duration.takeIf { it > 0L } ?: 0L
+        val nextMeta = runCatching {
+            val next = current.currentMediaItemIndex + 1
+            if (next < current.mediaItemCount) current.getMediaItemAt(next).mediaMetadata else null
+        }.getOrNull()
 
         _state.value = NowPlayingState(
             connected = true,
@@ -254,6 +261,8 @@ object PlayerHub {
             shuffle = current.shuffleModeEnabled,
             repeatMode = current.repeatMode,
             sleepTimerEndsAt = _state.value.sleepTimerEndsAt,
+            nextTitle = nextMeta?.title?.toString().orEmpty(),
+            nextSubtitle = nextMeta?.artist?.toString().orEmpty(),
         )
         updateTicker()
         appContext?.let { context ->
