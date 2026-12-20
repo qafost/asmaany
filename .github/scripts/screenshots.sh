@@ -111,6 +111,10 @@ shot() {
 echo "== 4/5 تصوير الشاشات =="
 adb shell am start -n "$PACKAGE/.MainActivity" > /dev/null
 sleep 8
+echo "--- صلاحيات التطبيق:"
+adb shell dumpsys package "$PACKAGE" 2>/dev/null | grep -A 12 "runtime permissions" | head -16 || true
+adb shell dumpsys package "$PACKAGE" 2>/dev/null | grep -iE "READ_MEDIA_AUDIO|READ_EXTERNAL_STORAGE" | head -6 || true
+
 echo "--- logcat من التطبيق:"
 adb logcat -d -t 200 2>/dev/null | grep -iE "asmaany|AndroidRuntime" | tail -15 || true
 shot 01-home 2
