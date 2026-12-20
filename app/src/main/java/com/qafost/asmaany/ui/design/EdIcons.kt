@@ -225,6 +225,28 @@ object EdIcons {
         }
     }
 
+    /** فقاعة كلام — زرار الكلمات. */
+    val Lyrics: ImageVector = build("lyrics") {
+        stroke {
+            moveTo(4.5f, 6.2f)
+            lineTo(19.5f, 6.2f)
+            lineTo(19.5f, 15.4f)
+            lineTo(11f, 15.4f)
+            lineTo(6.4f, 18.8f)
+            lineTo(6.4f, 15.4f)
+            lineTo(4.5f, 15.4f)
+            close()
+        }
+        stroke {
+            moveTo(8.4f, 9.6f)
+            lineTo(15.6f, 9.6f)
+        }
+        stroke {
+            moveTo(8.4f, 12.6f)
+            lineTo(13f, 12.6f)
+        }
+    }
+
     val Moon: ImageVector = build("moon") {
         stroke {
             moveTo(19f, 15.2f)

@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.qafost.asmaany.data.Song
 import com.qafost.asmaany.player.NowPlayingState
 import com.qafost.asmaany.ui.formatDuration
 import com.qafost.asmaany.ui.rememberArtColors
@@ -41,6 +42,7 @@ import kotlin.math.min
 @Composable
 fun EditorialPlayer(
     state: NowPlayingState,
+    song: Song?,
     isFavorite: Boolean,
     onSleepTimer: (Int?) -> Unit,
     onVoice: () -> Unit,
@@ -57,6 +59,7 @@ fun EditorialPlayer(
     val ed = LocalEd.current
     val artColors = rememberArtColors(state.artworkSongId, state.title)
     var showTimer by remember { mutableStateOf(false) }
+    var lyricsOpen by remember { mutableStateOf(false) }
     val progress = if (state.durationMs > 0) {
         (state.positionMs.toFloat() / state.durationMs.toFloat()).coerceIn(0f, 1f)
     } else {
@@ -80,6 +83,14 @@ fun EditorialPlayer(
                 EdIcon(EdIcons.ChevronDown, "رجوع", tint = ed.inkDim, size = 24.dp, onClick = onClose)
                 Spacer(Modifier.weight(1f))
                 EdIcon(
+                    icon = EdIcons.Lyrics,
+                    contentDescription = "الكلمات",
+                    tint = if (lyricsOpen) ed.blue else ed.inkDim,
+                    size = 22.dp,
+                    onClick = { lyricsOpen = !lyricsOpen },
+                )
+                Spacer(Modifier.width(22.dp))
+                EdIcon(
                     icon = EdIcons.Heart,
                     contentDescription = "مفضلة",
                     tint = if (isFavorite) ed.copperInk else ed.inkDim,
@@ -96,6 +107,52 @@ fun EditorialPlayer(
                 )
             }
 
+            if (lyricsOpen) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    EdCover(
+                        songId = state.artworkSongId,
+                        seed = state.title,
+                        modifier = Modifier.size(132.dp),
+                        corner = 20.dp,
+                    )
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = state.title.ifBlank { "مفيش حاجة شغالة" },
+                            style = EdType.h3,
+                            color = ed.ink,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (state.subtitle.isNotBlank()) {
+                            Text(
+                                text = state.subtitle,
+                                style = EdType.meta,
+                                color = ed.inkDim,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    EdNowBadge(if (state.isRadio) "بث مباشر" else "قيد التشغيل")
+                }
+                LyricsPanel(
+                    song = song,
+                    positionMs = state.positionMs,
+                    onClose = { lyricsOpen = false },
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                )
+            } else {
             // الغلاف مربع بعرض الشاشة — نفس شكل أغلفة الألبومات، مفيش تمديد ولا تشويه
             EdCover(
                 songId = state.artworkSongId,
@@ -185,6 +242,7 @@ fun EditorialPlayer(
                 color = ed.copper,
                 playing = state.isPlaying,
             )
+            }
 
             if (!voiceHint.isNullOrBlank()) {
                 Text(

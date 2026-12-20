@@ -630,6 +630,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
         if (playerOpen) {
             EditorialPlayer(
                 state = nowPlaying,
+                song = songs.firstOrNull { it.id == nowPlaying.songId },
                 isFavorite = isCurrentFavorite,
                 onToggleFavorite = { toggleFavorite() },
                 onSleepTimer = { minutes -> PlayerHub.setSleepTimer(minutes) },
