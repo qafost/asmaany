@@ -79,7 +79,7 @@ fun PlaylistsScreen(
                 onAction = { showDialog = true },
             )
         } else {
-            LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+            LazyColumn(contentPadding = PaddingValues(bottom = 132.dp)) {
                 items(playlists, key = { it.id }) { playlist ->
                     val count = playlist.songIds.count { id -> songs.any { it.id == id } }
                     val firstSong = playlist.songIds.firstOrNull()?.let { id -> songs.firstOrNull { it.id == id } }
@@ -184,7 +184,7 @@ fun PlaylistDetailScreen(
                 onAction = onAddSongs,
             )
         } else {
-            LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+            LazyColumn(contentPadding = PaddingValues(bottom = 132.dp)) {
                 items(playlistSongs, key = { it.id }) { song ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f)) {

@@ -41,7 +41,7 @@ fun RadioScreen(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 24.dp),
+        contentPadding = PaddingValues(bottom = 132.dp),
     ) {
         item {
             Column(Modifier.statusBarsPadding().padding(horizontal = 22.dp, vertical = 14.dp)) {

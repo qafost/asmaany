@@ -56,7 +56,7 @@ fun HomeScreen(
     GradientBackdrop(primary = colors.first, secondary = colors.second) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 26.dp),
+            contentPadding = PaddingValues(bottom = 132.dp),
         ) {
             item {
                 Row(
