@@ -58,6 +58,19 @@ object PlayerHub {
         override fun onEvents(player: Player, events: Player.Events) {
             refresh()
         }
+
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            // بنسجّل الاستماع أول ما الأغنية تبدأ
+            val id = mediaItem?.mediaId?.removePrefix("song:")?.toLongOrNull() ?: return
+            val stats = appContext?.let { com.qafost.asmaany.data.ListenStats(it) } ?: return
+            stats.record(
+                songId = id,
+                title = mediaItem.mediaMetadata.title?.toString().orEmpty(),
+                artist = mediaItem.mediaMetadata.artist?.toString().orEmpty(),
+                listenedMs = mediaItem.mediaMetadata.extras?.getLong("durationMs", 0L) ?: 0L,
+            )
+            refresh()
+        }
     }
 
     fun start(context: Context, coroutineScope: CoroutineScope) {
@@ -90,6 +103,27 @@ object PlayerHub {
         val items = songs.map { songItem(it) }
         val index = startIndex.coerceIn(0, items.lastIndex)
         current.setMediaItems(items, index, 0L)
+        current.prepare()
+        current.play()
+        refresh()
+    }
+
+    /** تشغيل ملف جاي من برّه التطبيق (مثلاً مشاركة من واتساب) من غير ما يتخزن في المكتبة. */
+    fun playUri(uri: String, title: String, artist: String) {
+        val current = controller ?: return
+        val item = MediaItem.Builder()
+            .setMediaId("shared")
+            .setUri(uri)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(title.ifBlank { "ملف مشترك" })
+                    .setArtist(artist.ifBlank { "من برّه التطبيق" })
+                    .setIsBrowsable(false)
+                    .setIsPlayable(true)
+                    .build(),
+            )
+            .build()
+        current.setMediaItem(item)
         current.prepare()
         current.play()
         refresh()

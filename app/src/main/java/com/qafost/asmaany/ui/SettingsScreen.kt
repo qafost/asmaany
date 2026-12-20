@@ -28,12 +28,14 @@ import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Moon
 import com.composables.icons.lucide.Sparkles
 import com.composables.icons.lucide.Sun
+import com.composables.icons.lucide.TrendingUp
 
 @Composable
 fun SettingsScreen(
     themeMode: ThemeMode,
     onThemeMode: (ThemeMode) -> Unit,
     onOpenMetadataFix: () -> Unit,
+    onOpenStats: () -> Unit,
     onBack: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -100,9 +102,28 @@ fun SettingsScreen(
             }
         }
 
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 22.dp)
+                .clip(CircleShape)
+                .background(Card)
+                .clickable(onClick = onOpenStats)
+                .padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Lucide.TrendingUp, contentDescription = null, tint = Accent, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text("إحصائياتي", style = MaterialTheme.typography.titleMedium)
+                Text("أكتر أغاني وفنانين سمعتهم", style = MaterialTheme.typography.labelSmall)
+            }
+        }
+
         Spacer(Modifier.height(24.dp))
         Text(
-            "أسمعني 1.0.0 — كل الأغاني من تليفونك، مفيش تحميل من أي مصدر غير مرخّص.",
+            "أسمعني 1.1.5 — كل الأغاني من تليفونك، مفيش تحميل من أي مصدر غير مرخّص.",
             style = MaterialTheme.typography.labelSmall,
             modifier = Modifier.padding(horizontal = 22.dp),
         )

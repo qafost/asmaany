@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.qafost.asmaany.data.Album
 import com.qafost.asmaany.data.Artist
+import com.qafost.asmaany.data.ListenStats
 import com.qafost.asmaany.data.Playlist
 import com.qafost.asmaany.data.RadioStations
 import com.qafost.asmaany.data.Song
@@ -70,6 +71,7 @@ import com.qafost.asmaany.ui.PlaylistDetailScreen
 import com.qafost.asmaany.ui.PlaylistsScreen
 import com.qafost.asmaany.ui.RadioScreen
 import com.qafost.asmaany.ui.SearchScreen
+import com.qafost.asmaany.ui.StatsScreen
 import com.qafost.asmaany.ui.SettingsScreen
 import com.qafost.asmaany.ui.ThemeMode
 import com.qafost.asmaany.ui.SongPickerDialog
@@ -126,6 +128,13 @@ class MainActivity : ComponentActivity() {
         }
         intent.getStringExtra(EXTRA_SCREEN)?.let { OpenRequests.screen.value = it }
         intent.getStringExtra(EXTRA_THEME)?.let { OpenRequests.theme.value = it }
+        if (intent.action == Intent.ACTION_SEND || intent.action == Intent.ACTION_VIEW) {
+            val uri = intent.getParcelableExtra(Intent.EXTRA_STREAM) as? android.net.Uri
+                ?: intent.data
+            if (uri != null && (intent.type?.startsWith("audio/") == true || intent.type == null)) {
+                OpenRequests.sharedUri.value = uri.toString()
+            }
+        }
     }
 
     companion object {
@@ -142,6 +151,7 @@ object OpenRequests {
     val openPlayer = MutableStateFlow(false)
     val screen = MutableStateFlow<String?>(null)
     val theme = MutableStateFlow<String?>(null)
+    val sharedUri = MutableStateFlow<String?>(null)
 }
 
 private fun audioPermission(): String =
@@ -172,6 +182,8 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
     var folderDetail by remember { mutableStateOf<Pair<String, List<Song>>?>(null) }
     var showMetadataFixer by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
+    var showStats by remember { mutableStateOf(false) }
+    val sharedUri by OpenRequests.sharedUri.collectAsState()
     var voiceHint by remember { mutableStateOf<String?>(null) }
     val voiceController = remember { VoiceController(context) }
     val audioManager = remember { context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager }
@@ -261,6 +273,14 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
         }
     }
 
+    LaunchedEffect(sharedUri, nowPlaying.connected) {
+        val uri = sharedUri ?: return@LaunchedEffect
+        if (!nowPlaying.connected) return@LaunchedEffect
+        PlayerHub.playUri(uri, "ملف مشترك", "")
+        OpenRequests.sharedUri.value = null
+        playerOpen = true
+    }
+
     LaunchedEffect(screenRequest, songs) {
         val target = screenRequest ?: return@LaunchedEffect
         if (songs.isEmpty() && target == "player") return@LaunchedEffect
@@ -334,10 +354,16 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                         CircularProgressIndicator(color = Accent, strokeWidth = 2.dp)
                     }
 
+                    showStats -> StatsScreen(
+                        stats = ListenStats(context),
+                        onBack = { showStats = false },
+                    )
+
                     showSettings -> SettingsScreen(
                         themeMode = themeMode,
                         onThemeMode = onThemeMode,
                         onOpenMetadataFix = { showSettings = false; showMetadataFixer = true },
+                        onOpenStats = { showSettings = false; showStats = true },
                         onBack = { showSettings = false },
                     )
 
