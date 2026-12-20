@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -74,7 +74,7 @@ fun TarabBottomBar(
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
             .padding(bottom = 16.dp)
-            .onGloballyPositioned { bounds = it.boundsInWindow() },
+            .onGloballyPositioned { bounds = it.boundsInRoot() },
     ) {
         val shot = backdrop
         val rect = bounds
