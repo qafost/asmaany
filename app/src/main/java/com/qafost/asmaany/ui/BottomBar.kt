@@ -3,6 +3,17 @@ package com.qafost.asmaany.ui
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.matchParentSize
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.drawscope.drawLayer
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,12 +60,35 @@ private val tabs = listOf(
  * وكل عنصر واخد نفس العرض الثابت عشان الأيقونات متتحركش لما تبدّل تاب.
  */
 @Composable
-fun TarabBottomBar(selected: Int, onSelect: (Int) -> Unit) {
-    Row(
+fun TarabBottomBar(
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    backdrop: androidx.compose.ui.graphics.GraphicsLayer? = null,
+) {
+    var barTop by remember { mutableStateOf(0f) }
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
             .padding(bottom = 16.dp)
+            .onGloballyPositioned { barTop = it.positionInRoot().y },
+    ) {
+        if (backdrop != null) {
+            Canvas(
+                modifier = Modifier
+                    .matchParentSize()
+                    .clip(RoundedCornerShape(30.dp))
+                    .graphicsLayer {
+                        renderEffect = BlurEffect(4f, 4f, TileMode.Clamp)
+                        translationY = -barTop
+                    },
+            ) {
+                drawLayer(backdrop)
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
             .clip(RoundedCornerShape(30.dp))
             .background(Card.copy(alpha = 0.62f))
             .border(
@@ -66,11 +100,11 @@ fun TarabBottomBar(selected: Int, onSelect: (Int) -> Unit) {
                 },
                 shape = RoundedCornerShape(30.dp),
             )
-            .padding(horizontal = 6.dp, vertical = 14.dp)
-            .height(80.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+                .padding(horizontal = 6.dp, vertical = 14.dp)
+                .height(80.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
         tabs.forEachIndexed { index, item ->
             val active = index == selected
             // في الوضع الداكن: المختار أبيض كامل والباقي أبيض باهت
@@ -108,6 +142,7 @@ fun TarabBottomBar(selected: Int, onSelect: (Int) -> Unit) {
                     maxLines = 1,
                 )
             }
+        }
         }
     }
 }
