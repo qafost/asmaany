@@ -23,6 +23,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -192,36 +197,53 @@ fun EdProgress(
     onSeek: ((Float) -> Unit)? = null,
 ) {
     val ed = LocalEd.current
-    val p = progress.coerceIn(0.001f, 0.999f)
+    val p = progress.coerceIn(0f, 1f)
+    var dragging by remember { mutableStateOf(false) }
+    val thumb by animateDpAsState(if (dragging) 20.dp else 12.dp, label = "thumb")
+
     val seek: Modifier = if (onSeek == null) Modifier else Modifier
         .pointerInput(onSeek) {
             detectTapGestures { offset -> onSeek((offset.x / size.width).coerceIn(0f, 1f)) }
         }
         .pointerInput(onSeek) {
             detectHorizontalDragGestures(
-                onDragStart = { offset -> onSeek((offset.x / size.width).coerceIn(0f, 1f)) },
+                onDragStart = { offset ->
+                    dragging = true
+                    onSeek((offset.x / size.width).coerceIn(0f, 1f))
+                },
+                onDragEnd = { dragging = false },
+                onDragCancel = { dragging = false },
                 onHorizontalDrag = { change, _ ->
                     onSeek((change.position.x / size.width).coerceIn(0f, 1f))
                 },
             )
         }
-    Box(modifier.fillMaxWidth().height(20.dp).then(seek), contentAlignment = Alignment.Center) {
-        Row(Modifier.fillMaxWidth().height(2.dp)) {
+
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(44.dp)
+            .then(seek),
+        contentAlignment = Alignment.Center,
+    ) {
+        // السكة زي آيفون: رفيعة، مدورة، من غير ظل ولا بوردر.
+        Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(ed.progressTrack)) {
             Box(
                 Modifier
-                    .weight(p)
+                    .fillMaxWidth(p)
                     .fillMaxHeight()
-                    .background(ed.copper),
-            ) {
+                    .clip(CircleShape)
+                    .background(ed.progressFill),
+            )
+            if (dragging) {
                 Box(
                     Modifier
-                        .align(Alignment.CenterStart)
-                        .size(8.dp)
+                        .align(Alignment.CenterEnd)
+                        .size(thumb)
                         .clip(CircleShape)
-                        .background(ed.copper),
+                        .background(ed.progressFill),
                 )
             }
-            Box(Modifier.weight(1f - p + 0.001f).fillMaxHeight().background(ed.track))
         }
     }
 }
@@ -259,14 +281,14 @@ fun EdPlayButton(
         modifier
             .size(size)
             .clip(CircleShape)
-            .background(ed.copper)
+            .background(ed.blue)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = if (isPlaying) EdIcons.Pause else EdIcons.Play,
             contentDescription = if (isPlaying) "إيقاف مؤقت" else "تشغيل",
-            tint = ed.bg,
+            tint = ed.blueOn,
             modifier = Modifier.size(size * 0.42f),
         )
     }
@@ -394,7 +416,7 @@ fun EdPillBar(
                                 letterSpacing = 0.sp,
                                 fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                             ),
-                            color = if (active) ed.copperInk else ed.inkDim,
+                            color = if (active) ed.blue else ed.inkDim,
                             modifier = Modifier.padding(top = 3.dp),
                         )
                     }

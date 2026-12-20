@@ -202,12 +202,8 @@ fun EditorialPlayer(
                     onSeek = { fraction -> onSeek((fraction * state.durationMs).toLong()) },
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(
-                        text = "-" + formatDuration(state.durationMs - state.positionMs),
-                        style = EdType.time,
-                        color = ed.inkFaint,
-                    )
                     Text(formatDuration(state.durationMs), style = EdType.time, color = ed.inkFaint)
+                    Text(formatDuration(state.positionMs), style = EdType.time, color = ed.inkFaint)
                 }
             }
 
