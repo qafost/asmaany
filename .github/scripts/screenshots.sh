@@ -18,9 +18,11 @@ gen() {
   local dir="$1" album="$2" artist="$3" color="$4" idx="$5" title="$6"
   mkdir -p "samples/$dir"
   if [ ! -f "samples/$dir/cover.png" ]; then
-    # غلاف واضح إنه صورة (مش تدرّج لوني) عشان يبان إن قراءة الغلاف شغالة
+    # غلاف شبه حقيقي: خلفية بلون الألبوم + اسمه بخط واضح
     ffmpeg -y -loglevel error -f lavfi \
-      -i "testsrc2=s=600x600:r=1" -frames:v 1 "samples/$dir/cover.png"
+      -i "color=c=0x$color:s=600x600" \
+      -vf "drawbox=x=60:y=380:w=480:h=8:color=white@0.55:t=fill,drawtext=text='$album':fontcolor=white:fontsize=54:x=(w-text_w)/2:y=250:fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf,drawtext=text='$artist':fontcolor=white@0.75:fontsize=32:x=(w-text_w)/2:y=420:fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf" \
+      -frames:v 1 "samples/$dir/cover.png"
   fi
   ffmpeg -y -loglevel error \
     -f lavfi -i "sine=frequency=$((180 + idx * 41)):duration=30" \
@@ -45,7 +47,7 @@ gen nile "مفاتيح النيل" "نور" "123A32" 3 "حبر أزرق"
 # أغنية من غير غلاف مدمج — للتأكد من البديل (حرف الاسم على لون مشتق منه)
 mkdir -p samples/nocover
 ffmpeg -y -loglevel error -f lavfi -i "sine=frequency=520:duration=30" \
-  -metadata title="من غير غلاف" -metadata artist="تجربة" -metadata album="بدون صورة" \
+  -metadata title="ليل طويل" -metadata artist="سلمى" -metadata album="اسكتشات" \
   samples/nocover/1.mp3
 
 echo "== 2/5 نسخ الأغاني على الذاكرة =="
