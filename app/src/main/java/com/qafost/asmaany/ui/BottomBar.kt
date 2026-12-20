@@ -53,17 +53,21 @@ fun TarabBottomBar(selected: Int, onSelect: (Int) -> Unit) {
             .padding(horizontal = 26.dp)
             .padding(bottom = 10.dp)
             .clip(CircleShape)
-            .background(Card.copy(alpha = 0.97f))
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    listOf(Color.Transparent, Ink.copy(alpha = 0.42f)),
+                ),
+            )
+            .padding(horizontal = 10.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         tabs.forEachIndexed { index, item ->
             val active = index == selected
-            val background by animateColorAsState(
-                if (active) AccentSoft else Color.Transparent,
+            val glow by animateColorAsState(
+                if (active) Accent.copy(alpha = 0.16f) else Color.Transparent,
                 tween(220),
-                label = "tabBg",
+                label = "tabGlow",
             )
             val tint by animateColorAsState(
                 if (active) AccentText else TextSecondary,
@@ -76,9 +80,13 @@ fun TarabBottomBar(selected: Int, onSelect: (Int) -> Unit) {
                 modifier = Modifier
                     .height(itemHeight)
                     .clip(CircleShape)
-                    .background(background)
+                    .background(
+                        androidx.compose.ui.graphics.Brush.radialGradient(
+                            listOf(glow, Color.Transparent),
+                        ),
+                    )
                     .clickable { onSelect(index) }
-                    .padding(horizontal = if (active) 16.dp else 11.dp),
+                    .padding(horizontal = if (active) 12.dp else 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
             ) {
@@ -92,7 +100,7 @@ fun TarabBottomBar(selected: Int, onSelect: (Int) -> Unit) {
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = item.label,
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 13.sp),
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 10.sp),
                         color = tint,
                     )
                 }
