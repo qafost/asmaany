@@ -27,7 +27,9 @@ jobs:
         run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: Show output
-        run: ls -l app/build/outputs/apk/release/
+        run: |
+          ls -l app/build/outputs/apk/release/
+          sha256sum app/build/outputs/apk/release/app-release.apk | tee /tmp/apk.sha256
 
       - name: Read version
         id: version
