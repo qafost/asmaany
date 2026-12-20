@@ -138,10 +138,27 @@ class MusicLibrary(context: Context) {
 
     suspend fun artwork(song: Song): Bitmap? = withContext(Dispatchers.IO) {
         artCache.get(song.uri)?.let { return@withContext it }
-        val bytes = embeddedPicture(song) ?: return@withContext null
-        val bitmap = decodeSampled(bytes, 768)
+        // 1) الغلاف المدمج جوه الملف نفسه
+        val bytes = embeddedPicture(song)
+        var bitmap = bytes?.let { decodeSampled(it, 768) }
+        // 2) لو مفيش، نجرب غلاف الألبوم من MediaStore (ماسح الميديا بيجمّعه لوحده)
+        if (bitmap == null) bitmap = mediaStoreArtwork(song.uri)
         if (bitmap != null) artCache.put(song.uri, bitmap)
         bitmap
+    }
+
+    private fun mediaStoreArtwork(uri: String): Bitmap? = try {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            appContext.contentResolver.loadThumbnail(
+                Uri.parse(uri),
+                android.util.Size(768, 768),
+                null,
+            )
+        } else {
+            null
+        }
+    } catch (_: Exception) {
+        null
     }
 
     private fun embeddedPicture(song: Song): ByteArray? {

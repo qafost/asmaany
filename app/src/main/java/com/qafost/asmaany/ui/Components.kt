@@ -64,6 +64,8 @@ fun Artwork(
     val context = LocalContext.current
     val app = context.applicationContext as AsmaanyApp
     var bitmap by remember(songId) { mutableStateOf<Bitmap?>(null) }
+    // بديل محترم لما مفيش غلاف: أول حرف من الاسم على لون مشتق منه
+    val initial = remember(seed) { seed.trim().firstOrNull()?.toString().orEmpty() }
 
     LaunchedEffect(songId) {
         bitmap = if (songId != null) app.library.artworkById(songId) else null
@@ -83,6 +85,15 @@ fun Artwork(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
+        } else if (initial.isNotBlank()) {
+            Text(
+                text = initial,
+                color = Color.White.copy(alpha = 0.92f),
+                style = MaterialTheme.typography.displayLarge.copy(
+                    fontSize = (iconSize.value * 2.2f).sp,
+                    fontWeight = FontWeight.Bold,
+                ),
+            )
         } else if (showIcon) {
             Icon(
                 imageVector = Lucide.Music,
@@ -95,12 +106,13 @@ fun Artwork(
 }
 
 private fun placeholderBrush(seed: String): Brush {
+    // ألوان مشتقة من الاسم: كل اسم بياخد درجة مختلفة، مش رمادي فاضي
+    val hue = (abs(seed.hashCode()) % 360).toFloat()
     val palettes = listOf(
-        listOf(Color(0xFF232B18), Color(0xFF10120E)),
-        listOf(Color(0xFF2A2016), Color(0xFF14100C)),
-        listOf(Color(0xFF16272A), Color(0xFF0D1415)),
-        listOf(Color(0xFF241A2A), Color(0xFF120E16)),
-        listOf(Color(0xFF2A1A20), Color(0xFF150D10)),
+        listOf(Color.hsl(hue, 0.42f, 0.42f), Color.hsl((hue + 28f) % 360f, 0.5f, 0.24f)),
+        listOf(Color.hsl((hue + 40f) % 360f, 0.38f, 0.4f), Color.hsl((hue + 80f) % 360f, 0.45f, 0.22f)),
+        listOf(Color.hsl((hue + 150f) % 360f, 0.35f, 0.4f), Color.hsl((hue + 190f) % 360f, 0.45f, 0.23f)),
+        listOf(Color.hsl((hue + 220f) % 360f, 0.4f, 0.42f), Color.hsl((hue + 250f) % 360f, 0.5f, 0.24f)),
     )
     val palette = palettes[abs(seed.hashCode()) % palettes.size]
     return Brush.linearGradient(palette)
