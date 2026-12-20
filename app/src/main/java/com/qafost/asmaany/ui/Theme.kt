@@ -109,12 +109,17 @@ val AccentSoft: Color
 val SoftButton: Color
     @Composable get() = LocalPalette.current.softButton
 
+/**
+ * خط التطبيق: Rubik (اختاره المستخدم) بأوزانه الحقيقية من الملف المتغيّر،
+ * وAlexandria كخط احتياطي لو أي حرف ناقص.
+ */
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 val Arabic = FontFamily(
-    Font(R.font.alexandria, weight = FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
-    Font(R.font.alexandria, weight = FontWeight.Medium, variationSettings = FontVariation.Settings(FontVariation.weight(500))),
-    Font(R.font.alexandria, weight = FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(600))),
-    Font(R.font.alexandria, weight = FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
+    Font(R.font.rubik, weight = FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
+    Font(R.font.rubik, weight = FontWeight.Medium, variationSettings = FontVariation.Settings(FontVariation.weight(500))),
+    Font(R.font.rubik, weight = FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(600))),
+    Font(R.font.rubik, weight = FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
+    Font(R.font.alexandria, weight = FontWeight.Normal),
 )
 
 @Composable
