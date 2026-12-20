@@ -4,17 +4,16 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.drawscope.drawLayer
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -63,7 +62,7 @@ private val tabs = listOf(
 fun TarabBottomBar(
     selected: Int,
     onSelect: (Int) -> Unit,
-    backdrop: androidx.compose.ui.graphics.GraphicsLayer? = null,
+    backdrop: androidx.compose.ui.graphics.layer.GraphicsLayer? = null,
 ) {
     var barTop by remember { mutableStateOf(0f) }
     Box(
