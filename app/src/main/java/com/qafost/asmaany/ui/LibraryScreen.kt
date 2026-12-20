@@ -42,10 +42,13 @@ fun LibraryScreen(
     albums: List<Album>,
     artists: List<Artist>,
     favorites: List<Song>,
+    folders: List<Pair<String, List<Song>>>,
     nowPlaying: NowPlayingState,
     onPlaySong: (Song) -> Unit,
     onOpenAlbum: (Album) -> Unit,
     onOpenArtist: (Artist) -> Unit,
+    onOpenFolder: (String, List<Song>) -> Unit,
+    onOpenTools: () -> Unit,
 ) {
     var tab by remember { mutableIntStateOf(0) }
 
@@ -60,8 +63,8 @@ fun LibraryScreen(
             Text("مكتبتي", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
             CircleIconButton(
                 icon = Icons.Rounded.MoreHoriz,
-                contentDescription = "المزيد",
-                onClick = {},
+                contentDescription = "ضبط المكتبة",
+                onClick = onOpenTools,
                 size = 38.dp,
                 background = Color.White.copy(alpha = 0.07f),
                 tint = TextSecondary,
@@ -76,6 +79,7 @@ fun LibraryScreen(
             item { FilterChip("المفضلة", tab == 1) { tab = 1 } }
             item { FilterChip("ألبومات", tab == 2) { tab = 2 } }
             item { FilterChip("فنانين", tab == 3) { tab = 3 } }
+            item { FilterChip("فولدرات", tab == 4) { tab = 4 } }
         }
         Spacer(Modifier.height(12.dp))
 
@@ -141,6 +145,19 @@ fun LibraryScreen(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
+                }
+            }
+
+            4 -> LazyColumn(contentPadding = PaddingValues(bottom = 22.dp)) {
+                items(folders, key = { it.first }) { entry ->
+                    MediaRow(
+                        songId = entry.second.firstOrNull()?.id,
+                        title = entry.first,
+                        subtitle = formatSongCount(entry.second.size),
+                        onClick = { onOpenFolder(entry.first, entry.second) },
+                        onPlay = { entry.second.firstOrNull()?.let(onPlaySong) },
+                        seed = entry.first,
+                    )
                 }
             }
 

@@ -68,6 +68,8 @@ import com.qafost.asmaany.ui.EmptyState
 import com.qafost.asmaany.ui.HomeScreen
 import com.qafost.asmaany.ui.Ink
 import com.qafost.asmaany.ui.LibraryScreen
+import com.qafost.asmaany.ui.FolderDetailScreen
+import com.qafost.asmaany.ui.MetadataFixScreen
 import com.qafost.asmaany.ui.MiniPlayer
 import com.qafost.asmaany.ui.PlayerScreen
 import com.qafost.asmaany.ui.PlaylistDetailScreen
@@ -78,6 +80,7 @@ import com.qafost.asmaany.ui.SongPickerDialog
 import com.qafost.asmaany.ui.TextSecondary
 import com.qafost.asmaany.ui.TarabBottomBar
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -146,6 +149,8 @@ private fun AsmaanyRoot() {
     var albumDetail by remember { mutableStateOf<Album?>(null) }
     var artistDetail by remember { mutableStateOf<Artist?>(null) }
     var playlistDetail by remember { mutableStateOf<Playlist?>(null) }
+    var folderDetail by remember { mutableStateOf<Pair<String, List<Song>>?>(null) }
+    var showMetadataFixer by remember { mutableStateOf(false) }
     var showSongPicker by remember { mutableStateOf(false) }
 
     val nowPlaying by PlayerHub.state.collectAsState()
@@ -157,6 +162,8 @@ private fun AsmaanyRoot() {
     val favoriteSongs = remember(songs, favoriteIds) { songs.filter { favoriteIds.contains(it.id) } }
     val isCurrentFavorite = nowPlaying.songId?.let { favoriteIds.contains(it) } == true
     val artists = remember(songs) { app.library.artistsOf(songs) }
+    val folders = remember(songs) { app.library.foldersOf(songs) }
+    val songsToFix = remember(songs) { app.library.songsNeedingFix(songs) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -249,6 +256,36 @@ private fun AsmaanyRoot() {
                         CircularProgressIndicator(color = Accent, strokeWidth = 2.dp)
                     }
 
+                    showMetadataFixer -> MetadataFixScreen(
+                        songs = songsToFix,
+                        onBack = { showMetadataFixer = false },
+                        onSave = { song, title, artist, album ->
+                            app.library.saveMetadataFix(song.id, title, artist, album)
+                            scope.launch {
+                                songs = app.library.loadSongs()
+                                showMetadataFixer = false
+                            }
+                        },
+                    )
+
+                    folderDetail != null -> FolderDetailScreen(
+                        folderName = folderDetail!!.first,
+                        songs = folderDetail!!.second,
+                        nowPlaying = nowPlaying,
+                        onBack = { folderDetail = null },
+                        onPlayAll = {
+                            folderDetail?.let { entry ->
+                                if (entry.second.isNotEmpty()) PlayerHub.playSongs(entry.second, 0)
+                            }
+                        },
+                        onPlaySong = { song ->
+                            folderDetail?.let { entry ->
+                                val index = entry.second.indexOfFirst { it.id == song.id }.coerceAtLeast(0)
+                                PlayerHub.playSongs(entry.second, index)
+                            }
+                        },
+                    )
+
                     albumDetail != null -> AlbumDetailScreen(
                         album = albumDetail!!,
                         nowPlaying = nowPlaying,
@@ -313,10 +350,13 @@ private fun AsmaanyRoot() {
                             albums = albums,
                             artists = artists,
                             favorites = favoriteSongs,
+                            folders = folders,
                             nowPlaying = nowPlaying,
                             onPlaySong = { song -> playFromList(songs, song) },
                             onOpenAlbum = { albumDetail = it },
                             onOpenArtist = { artistDetail = it },
+                            onOpenFolder = { name, list -> folderDetail = name to list },
+                            onOpenTools = { showMetadataFixer = true },
                         )
 
                         2 -> SearchScreen(
@@ -371,6 +411,7 @@ private fun AsmaanyRoot() {
                 state = nowPlaying,
                 isFavorite = isCurrentFavorite,
                 onToggleFavorite = { toggleFavorite() },
+                onSleepTimer = { minutes -> PlayerHub.setSleepTimer(minutes) },
                 onClose = { playerOpen = false },
                 onToggle = { PlayerHub.togglePlayPause() },
                 onNext = { PlayerHub.next() },

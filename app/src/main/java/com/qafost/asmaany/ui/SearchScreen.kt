@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.qafost.asmaany.data.Album
+import com.qafost.asmaany.data.ArabicText
 import com.qafost.asmaany.data.Artist
 import com.qafost.asmaany.data.Song
 import com.qafost.asmaany.player.NowPlayingState
@@ -55,14 +56,14 @@ fun SearchScreen(
 
     val matchedSongs = remember(q, songs) {
         if (q.isBlank()) emptyList() else songs.filter {
-            it.displayTitle.contains(q, true) || it.displayArtist.contains(q, true) || it.displayAlbum.contains(q, true)
+            ArabicText.matches(q, it.displayTitle, it.displayArtist, it.displayAlbum)
         }
     }
     val matchedAlbums = remember(q, albums) {
-        if (q.isBlank()) emptyList() else albums.filter { it.name.contains(q, true) || it.artist.contains(q, true) }
+        if (q.isBlank()) emptyList() else albums.filter { ArabicText.matches(q, it.name, it.artist) }
     }
     val matchedArtists = remember(q, artists) {
-        if (q.isBlank()) emptyList() else artists.filter { it.name.contains(q, true) }
+        if (q.isBlank()) emptyList() else artists.filter { ArabicText.matches(q, it.name) }
     }
 
     Column(Modifier.fillMaxSize()) {

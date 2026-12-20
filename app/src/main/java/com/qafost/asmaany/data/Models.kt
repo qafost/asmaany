@@ -12,6 +12,7 @@ data class Song(
     val trackNumber: Int,
     val year: Int,
     val dateAdded: Long,
+    val folder: String = "",
 ) {
     val displayTitle: String get() = title.ifBlank { "بدون اسم" }
     val displayArtist: String get() = artist.ifBlank { "فنان غير معروف" }

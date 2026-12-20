@@ -19,6 +19,7 @@ class MusicLibrary(context: Context) {
     private val appContext = context.applicationContext
     private val artCache = LruCache<String, Bitmap>(16)
     private val playlistStore = PlaylistStore(appContext)
+    private val fixStore = MetadataFixStore(appContext)
 
     suspend fun loadSongs(): List<Song> = withContext(Dispatchers.IO) { querySongs() }
 
@@ -82,12 +83,41 @@ class MusicLibrary(context: Context) {
                     trackNumber = cursor.getInt(trackCol) % 1000,
                     year = cursor.getInt(yearCol),
                     dateAdded = cursor.getLong(addedCol),
+                    folder = folderName(path),
+                )
+            }
+        }
+        val fixes = fixStore.all()
+        if (fixes.isNotEmpty()) {
+            for (index in songs.indices) {
+                val fix = fixes[songs[index].id] ?: continue
+                val song = songs[index]
+                songs[index] = song.copy(
+                    title = fix.title.ifBlank { song.title },
+                    artist = fix.artist.ifBlank { song.artist },
+                    album = fix.album.ifBlank { song.album },
                 )
             }
         }
         android.util.Log.d("Asmaany", "library: rows=${songs.size}")
         return songs.sortedWith(compareBy({ it.displayTitle }, { it.displayArtist }))
     }
+
+    private fun folderName(path: String): String {
+        if (path.isBlank()) return "ملفات تانية"
+        val parts = path.split("/").filter { it.isNotBlank() }
+        return when {
+            parts.size >= 3 -> parts[parts.size - 2]
+            parts.size == 2 -> parts[0]
+            else -> "ملفات تانية"
+        }
+    }
+
+    /** مجلدات المكتبة مع أغاني كل مجلد. */
+    fun foldersOf(songs: List<Song>): List<Pair<String, List<Song>>> =
+        songs.groupBy { it.folder.ifBlank { "ملفات تانية" } }
+            .toList()
+            .sortedBy { it.first }
 
     fun albumsOf(songs: List<Song>): List<Album> =
         songs.groupBy { if (it.albumId != 0L) it.albumId else -it.displayAlbum.hashCode().toLong() }
@@ -145,6 +175,19 @@ class MusicLibrary(context: Context) {
             .toString()
         artCache.get(uri)?.let { return@withContext it }
         artwork(Song(songId, uri, "", "", "", 0L, 0L, 0, 0, 0L))
+    }
+
+    fun metadataFixes(): Map<Long, MetadataFixStore.Fix> = fixStore.all()
+
+    fun saveMetadataFix(songId: Long, title: String, artist: String, album: String) =
+        fixStore.put(songId, MetadataFixStore.Fix(title, artist, album))
+
+    /** الأغاني اللي محتاجة ضبط: فنان أو ألبوم فاضي، أو العنوان مجرد اسم ملف. */
+    fun songsNeedingFix(songs: List<Song>): List<Song> = songs.filter { song ->
+        song.artist.isBlank() ||
+            song.artist.equals("<unknown>", true) ||
+            song.displayArtist == "فنان غير معروف" ||
+            song.title.isBlank()
     }
 
     fun playlists(): List<Playlist> = playlistStore.load()

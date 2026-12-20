@@ -35,6 +35,8 @@ data class NowPlayingState(
     val durationMs: Long = 0L,
     val shuffle: Boolean = false,
     val repeatMode: Int = Player.REPEAT_MODE_OFF,
+    /** لو مؤقت النوم شغال: الوقت اللي هيقف عنده بالمللي ثانية، وإلا صفر. */
+    val sleepTimerEndsAt: Long = 0L,
 )
 
 /**
@@ -47,6 +49,7 @@ object PlayerHub {
     private var appContext: Context? = null
     private var scope: CoroutineScope? = null
     private var ticker: Job? = null
+    private var sleepJob: Job? = null
 
     private val _state = MutableStateFlow(NowPlayingState())
     val state: StateFlow<NowPlayingState> = _state.asStateFlow()
@@ -110,6 +113,29 @@ object PlayerHub {
         current.prepare()
         current.play()
         refresh()
+    }
+
+    /** مؤقت النوم: بيوقف التشغيل بعد عدد الدقايق، أو بيلغيه لو minutes = null. */
+    fun setSleepTimer(minutes: Int?) {
+        sleepJob?.cancel()
+        sleepJob = null
+        if (minutes == null) {
+            _state.value = _state.value.copy(sleepTimerEndsAt = 0L)
+            return
+        }
+        val deadline = System.currentTimeMillis() + minutes * 60_000L
+        _state.value = _state.value.copy(sleepTimerEndsAt = deadline)
+        sleepJob = scope?.launch {
+            while (isActive && System.currentTimeMillis() < deadline) {
+                delay(1_000L)
+                _state.value = _state.value.copy(sleepTimerEndsAt = deadline)
+            }
+            if (isActive) {
+                controller?.pause()
+                _state.value = _state.value.copy(sleepTimerEndsAt = 0L)
+                refresh()
+            }
+        }
     }
 
     fun togglePlayPause() {
@@ -193,6 +219,7 @@ object PlayerHub {
             durationMs = duration,
             shuffle = current.shuffleModeEnabled,
             repeatMode = current.repeatMode,
+            sleepTimerEndsAt = _state.value.sleepTimerEndsAt,
         )
         updateTicker()
     }

@@ -213,3 +213,34 @@ fun SongPickerDialog(
         },
     )
 }
+
+@Composable
+fun FolderDetailScreen(
+    folderName: String,
+    songs: List<Song>,
+    nowPlaying: NowPlayingState,
+    onBack: () -> Unit,
+    onPlayAll: () -> Unit,
+    onPlaySong: (Song) -> Unit,
+) {
+    Column(Modifier.fillMaxSize()) {
+        DetailHeader(
+            title = folderName,
+            subtitle = formatSongCount(songs.size),
+            songId = songs.firstOrNull()?.id,
+            seed = folderName,
+            onBack = onBack,
+            onPlayAll = onPlayAll,
+        )
+        LazyColumn(contentPadding = PaddingValues(top = 10.dp, bottom = 24.dp)) {
+            items(songs, key = { it.id }) { song ->
+                SongMediaRow(
+                    song = song,
+                    nowPlaying = nowPlaying,
+                    onClick = { onPlaySong(song) },
+                    onPlay = { onPlaySong(song) },
+                )
+            }
+        }
+    }
+}

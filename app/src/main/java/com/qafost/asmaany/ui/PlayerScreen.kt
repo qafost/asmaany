@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.RepeatOne
@@ -63,6 +64,7 @@ import com.qafost.asmaany.player.NowPlayingState
 fun PlayerScreen(
     state: NowPlayingState,
     isFavorite: Boolean,
+    onSleepTimer: (Int?) -> Unit,
     onToggleFavorite: () -> Unit,
     onClose: () -> Unit,
     onToggle: () -> Unit,
@@ -73,6 +75,7 @@ fun PlayerScreen(
     onRepeat: () -> Unit,
 ) {
     var cardLayout by remember { mutableStateOf(false) }
+    var showTimer by remember { mutableStateOf(false) }
     val colors = rememberArtColors(state.artworkSongId, state.title)
 
     GradientBackdrop(primary = colors.first, secondary = colors.second) {
@@ -130,7 +133,60 @@ fun PlayerScreen(
                 )
             }
         }
+
+        if (showTimer) {
+            SleepTimerDialog(
+                active = state.sleepTimerEndsAt > 0L,
+                remainingMinutes = (((state.sleepTimerEndsAt - System.currentTimeMillis()) / 60000L).toInt()).coerceAtLeast(0),
+                onDismiss = { showTimer = false },
+                onPick = { minutes ->
+                    onSleepTimer(minutes)
+                    showTimer = false
+                },
+            )
+        }
     }
+}
+
+@Composable
+private fun SleepTimerDialog(
+    active: Boolean,
+    remainingMinutes: Int,
+    onDismiss: () -> Unit,
+    onPick: (Int?) -> Unit,
+) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Card,
+        title = { Text("مؤقت النوم", style = MaterialTheme.typography.titleLarge) },
+        text = {
+            Column {
+                Text(
+                    text = if (active) "هيقف التشغيل بعد $remainingMinutes دقيقة." else "اختار بعد قد إيه يقف التشغيل.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Spacer(Modifier.height(14.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(5, 15, 30, 60).forEach { minutes ->
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(CardSoft)
+                                .clickable { onPick(minutes) }
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                        ) {
+                            Text("$minutes د", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = { onPick(null) }) {
+                Text(if (active) "إلغاء المؤقت" else "قفل", color = Accent)
+            }
+        },
+    )
 }
 
 @Composable
@@ -223,12 +279,12 @@ private fun CircleLayout(
                 iconSize = 24.dp,
             )
             CircleIconButton(
-                icon = Icons.Rounded.PlaylistPlay,
-                contentDescription = "القايمة",
-                onClick = {},
+                icon = Icons.Rounded.Bedtime,
+                contentDescription = "مؤقت النوم",
+                onClick = { showTimer = true },
                 size = 42.dp,
                 background = Color.Transparent,
-                tint = TextSecondary,
+                tint = if (state.sleepTimerEndsAt > 0L) Accent else TextSecondary,
             )
         }
         Spacer(Modifier.height(26.dp))
