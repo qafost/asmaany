@@ -51,8 +51,9 @@ fun EdMood(
     content: @Composable () -> Unit,
 ) {
     val ed = LocalEd.current
-    val top = if (ed.isDark) lerp(artColors.first, ed.bg, 0.74f) else lerp(artColors.first, ed.bg, 0.88f)
-    val mid = if (ed.isDark) lerp(artColors.first, ed.bg, 0.90f) else lerp(artColors.first, ed.bg, 0.95f)
+    // خلفية التطبيق أزرق الهوية دايمًا — لون الغلاف مبقاش بيصبغ الشاشة.
+    val top = ed.bgTop
+    val mid = ed.bgMid
     Box(
         modifier
             .fillMaxSize()
@@ -60,7 +61,7 @@ fun EdMood(
                 Brush.verticalGradient(
                     0f to top,
                     0.42f to mid,
-                    1f to ed.bg,
+                    1f to ed.bgBottom,
                 ),
             ),
     ) {

@@ -25,6 +25,10 @@ import com.qafost.asmaany.ui.ThemeMode
  */
 data class EdColors(
     val bg: Color,
+    /** تدرّج خلفية الشاشة — أزرق الهوية، مش لون الغلاف. */
+    val bgTop: Color,
+    val bgMid: Color,
+    val bgBottom: Color,
     val ink: Color,
     val inkDim: Color,
     val inkFaint: Color,
@@ -48,7 +52,10 @@ data class EdColors(
 
 /** ليلي: أسود عميق + كريمي. النحاسي #C9A227 = 8.18:1 على الأسود. */
 val EdDark = EdColors(
-    bg = Color(0xFF0A0A0B),
+    bg = Color(0xFF0B1428),
+    bgTop = Color(0xFF0A1226),
+    bgMid = Color(0xFF0C1730),
+    bgBottom = Color(0xFF0D1B33),
     ink = Color(0xFFF5F3EE),
     inkDim = Color(0x73F5F3EE),
     inkFaint = Color(0x59F5F3EE),
@@ -68,7 +75,10 @@ val EdDark = EdColors(
 
 /** نهاري: عاجي + حبر. النحاسي للنص #8A6410 = 5.14:1 على العاجي. */
 val EdLight = EdColors(
-    bg = Color(0xFFFBFAF7),
+    bg = Color(0xFFF1F5FF),
+    bgTop = Color(0xFFF4F7FF),
+    bgMid = Color(0xFFF1F5FF),
+    bgBottom = Color(0xFFEDF2FF),
     ink = Color(0xFF141414),
     inkDim = Color(0x8A141414),
     inkFaint = Color(0x66141414),
