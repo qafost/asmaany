@@ -269,6 +269,10 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                 if (songs.isNotEmpty()) PlayerHub.playSongs(songs, 0)
                 playerOpen = true
             }
+            "radio-player" -> {
+                RadioStations.all.firstOrNull()?.let { PlayerHub.playRadio(it) }
+                playerOpen = true
+            }
             "library" -> tab = 1
             "search" -> tab = 2
             "radio" -> tab = 3

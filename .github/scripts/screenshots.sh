@@ -134,18 +134,21 @@ shot 05-player 7
 adb shell am start -n "$PACKAGE/.MainActivity" --es screen search > /dev/null
 shot 06-search 4
 
+adb shell am start -n "$PACKAGE/.MainActivity" --es screen radio-player > /dev/null
+shot 07-player-radio 9
+
 adb shell am start -n "$PACKAGE/.MainActivity" --es screen settings > /dev/null
-shot 07-settings 4
+shot 08-settings 4
 
 echo "--- الثيم النهاري ---"
 adb shell am start -n "$PACKAGE/.MainActivity" --es theme light --es screen home > /dev/null
-shot 08-home-light 4
+shot 09-home-light 4
 adb shell am start -n "$PACKAGE/.MainActivity" --es theme light --es screen library > /dev/null
-shot 09-library-light 4
-adb shell am start -n "$PACKAGE/.MainActivity" --es theme light --es screen player > /dev/null
-shot 10-player-light 7
+shot 10-library-light 4
+adb shell am start -n "$PACKAGE/.MainActivity" --es theme light --es screen radio-player > /dev/null
+shot 11-player-radio-light 9
 adb shell am start -n "$PACKAGE/.MainActivity" --es theme light --es screen settings > /dev/null
-shot 11-settings-light 4
+shot 12-settings-light 4
 
 echo "== 5/5 خلاص =="
 ls -la "$OUT"
