@@ -81,6 +81,8 @@ import com.qafost.asmaany.ui.TextSecondary
 import com.qafost.asmaany.ui.TarabBottomBar
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import com.qafost.asmaany.voice.VoiceCommand
+import com.qafost.asmaany.voice.VoiceController
 
 class MainActivity : ComponentActivity() {
 
@@ -151,6 +153,9 @@ private fun AsmaanyRoot() {
     var playlistDetail by remember { mutableStateOf<Playlist?>(null) }
     var folderDetail by remember { mutableStateOf<Pair<String, List<Song>>?>(null) }
     var showMetadataFixer by remember { mutableStateOf(false) }
+    var voiceHint by remember { mutableStateOf<String?>(null) }
+    val voiceController = remember { VoiceController(context) }
+    val audioManager = remember { context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager }
     var showSongPicker by remember { mutableStateOf(false) }
 
     val nowPlaying by PlayerHub.state.collectAsState()
@@ -164,6 +169,43 @@ private fun AsmaanyRoot() {
     val artists = remember(songs) { app.library.artistsOf(songs) }
     val folders = remember(songs) { app.library.foldersOf(songs) }
     val songsToFix = remember(songs) { app.library.songsNeedingFix(songs) }
+
+    fun handleVoiceCommand(command: VoiceCommand, heard: String) {
+        when (command) {
+            VoiceCommand.PLAY -> PlayerHub.togglePlayPause()
+            VoiceCommand.PAUSE -> if (nowPlaying.isPlaying) PlayerHub.togglePlayPause()
+            VoiceCommand.NEXT -> PlayerHub.next()
+            VoiceCommand.PREVIOUS -> PlayerHub.previous()
+            VoiceCommand.VOLUME_UP -> audioManager.adjustStreamVolume(
+                android.media.AudioManager.STREAM_MUSIC,
+                android.media.AudioManager.ADJUST_RAISE,
+                android.media.AudioManager.FLAG_SHOW_UI,
+            )
+            VoiceCommand.VOLUME_DOWN -> audioManager.adjustStreamVolume(
+                android.media.AudioManager.STREAM_MUSIC,
+                android.media.AudioManager.ADJUST_LOWER,
+                android.media.AudioManager.FLAG_SHOW_UI,
+            )
+            VoiceCommand.RADIO -> RadioStations.all.firstOrNull()?.let { PlayerHub.playRadio(it) }
+            VoiceCommand.UNKNOWN -> voiceHint = "مش فاهم: $heard"
+        }
+        if (command != VoiceCommand.UNKNOWN) voiceHint = "سمعتك: $heard"
+    }
+
+    fun beginVoice() {
+        voiceHint = "بسمعك…"
+        voiceController.start(
+            onPartial = { partial -> voiceHint = partial },
+            onCommand = { command, text -> handleVoiceCommand(command, text) },
+            onError = { message -> voiceHint = message },
+        )
+    }
+
+    val voicePermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) beginVoice() else voiceHint = "محتاج إذن المايك للأمر الصوتي"
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -412,6 +454,14 @@ private fun AsmaanyRoot() {
                 isFavorite = isCurrentFavorite,
                 onToggleFavorite = { toggleFavorite() },
                 onSleepTimer = { minutes -> PlayerHub.setSleepTimer(minutes) },
+                onVoice = {
+                    if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        beginVoice()
+                    } else {
+                        voicePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    }
+                },
+                voiceHint = voiceHint,
                 onClose = { playerOpen = false },
                 onToggle = { PlayerHub.togglePlayPause() },
                 onNext = { PlayerHub.next() },

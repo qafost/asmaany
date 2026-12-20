@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.RepeatOne
@@ -65,6 +66,8 @@ fun PlayerScreen(
     state: NowPlayingState,
     isFavorite: Boolean,
     onSleepTimer: (Int?) -> Unit,
+    onVoice: () -> Unit,
+    voiceHint: String?,
     onToggleFavorite: () -> Unit,
     onClose: () -> Unit,
     onToggle: () -> Unit,
@@ -102,6 +105,16 @@ fun PlayerScreen(
                     color = TextSecondary,
                 )
                 Spacer(Modifier.weight(1f))
+                CircleIconButton(
+                    icon = Icons.Rounded.Mic,
+                    contentDescription = "تشغيل بالصوت",
+                    onClick = onVoice,
+                    size = 40.dp,
+                    background = Color.White.copy(alpha = 0.07f),
+                    tint = Accent,
+                    iconSize = 19.dp,
+                )
+                Spacer(Modifier.width(8.dp))
                 CircleIconButton(
                     icon = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                     contentDescription = "المفضلة",
@@ -233,7 +246,7 @@ private fun CircleLayout(
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            text = if (state.isRadio) "بث مباشر من القاهرة" else "من مكتبتك على تليفونك",
+            text = voiceHint ?: if (state.isRadio) "بث مباشر من القاهرة" else "من مكتبتك على تليفونك",
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
             color = TextTertiary,
             maxLines = 1,

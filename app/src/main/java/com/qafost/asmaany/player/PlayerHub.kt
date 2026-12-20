@@ -222,6 +222,14 @@ object PlayerHub {
             sleepTimerEndsAt = _state.value.sleepTimerEndsAt,
         )
         updateTicker()
+        appContext?.let { context ->
+            com.qafost.asmaany.widget.AsmaanyWidgetProvider.refresh(
+                context,
+                _state.value.title,
+                _state.value.subtitle,
+                _state.value.isPlaying,
+            )
+        }
     }
 
     private fun updateTicker() {
