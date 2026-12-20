@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.qafost.asmaany.data.Album
 import com.qafost.asmaany.data.Artist
+import com.qafost.asmaany.data.ListenStats
 import com.qafost.asmaany.data.Playlist
 import com.qafost.asmaany.data.Song
 import com.qafost.asmaany.player.NowPlayingState
@@ -53,6 +54,8 @@ fun LibraryScreen(
     playlists: List<Playlist>,
     onCreatePlaylist: (String) -> Unit,
     onOpenPlaylist: (Playlist) -> Unit,
+    stats: ListenStats,
+    onOpenSmart: (String, List<Song>) -> Unit,
 ) {
     var tab by remember { mutableIntStateOf(0) }
 
@@ -153,13 +156,19 @@ fun LibraryScreen(
                 }
             }
 
-            5 -> PlaylistsScreen(
+            5 -> Column(Modifier.fillMaxSize()) {
+                SmartPlaylistSection(
+                    playlists = smartPlaylists(songs, stats),
+                    onOpen = { onOpenSmart(it.title, it.songs) },
+                )
+                PlaylistsScreen(
                 playlists = playlists,
                 songs = songs,
                 nowPlaying = nowPlaying,
-                onCreate = onCreatePlaylist,
-                onOpen = onOpenPlaylist,
-            )
+                    onCreate = onCreatePlaylist,
+                    onOpen = onOpenPlaylist,
+                )
+            }
 
             4 -> LazyColumn(contentPadding = PaddingValues(bottom = 132.dp)) {
                 items(folders, key = { it.first }) { entry ->

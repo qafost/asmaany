@@ -61,6 +61,7 @@ import com.qafost.asmaany.ui.AlbumDetailScreen
 import com.qafost.asmaany.ui.ArtistDetailScreen
 import com.qafost.asmaany.ui.AsmaanyTheme
 import com.qafost.asmaany.ui.EmptyState
+import com.qafost.asmaany.ui.DriveModeScreen
 import com.qafost.asmaany.ui.DuplicatesScreen
 import com.qafost.asmaany.ui.HomeScreen
 import com.qafost.asmaany.ui.Ink
@@ -186,6 +187,8 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
     var showSettings by remember { mutableStateOf(false) }
     var showStats by remember { mutableStateOf(false) }
     var showDuplicates by remember { mutableStateOf(false) }
+    var showDrive by remember { mutableStateOf(false) }
+
     val deleteLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult(),
     ) { }
@@ -360,6 +363,14 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                         CircularProgressIndicator(color = Accent, strokeWidth = 2.dp)
                     }
 
+                    showDrive -> DriveModeScreen(
+                        state = nowPlaying,
+                        onToggle = { PlayerHub.togglePlayPause() },
+                        onNext = { PlayerHub.next() },
+                        onPrevious = { PlayerHub.previous() },
+                        onClose = { showDrive = false },
+                    )
+
                     showDuplicates -> DuplicatesScreen(
                         groups = findDuplicates(songs),
                         onDelete = { duplicates ->
@@ -392,6 +403,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                         onOpenMetadataFix = { showSettings = false; showMetadataFixer = true },
                         onOpenStats = { showSettings = false; showStats = true },
                         onOpenDuplicates = { showSettings = false; showDuplicates = true },
+                        onOpenDrive = { showSettings = false; showDrive = true },
                         onBack = { showSettings = false },
                     )
 
@@ -508,6 +520,14 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                                 )
                             },
                             onOpenPlaylist = { playlistDetail = it },
+                            stats = ListenStats(context),
+                            onOpenSmart = { title, list ->
+                                playlistDetail = Playlist(
+                                    id = "smart",
+                                    name = title,
+                                    songIds = list.map { it.id },
+                                )
+                            },
                         )
 
                         2 -> SearchScreen(

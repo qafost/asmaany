@@ -33,6 +33,7 @@ import com.qafost.asmaany.player.AudioFx
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Car
 import com.composables.icons.lucide.Copy
 import com.composables.icons.lucide.Moon
 import com.composables.icons.lucide.Sparkles
@@ -46,6 +47,7 @@ fun SettingsScreen(
     onOpenMetadataFix: () -> Unit,
     onOpenStats: () -> Unit,
     onOpenDuplicates: () -> Unit,
+    onOpenDrive: () -> Unit,
     onBack: () -> Unit,
 ) {
     var audioFxOn by remember { mutableStateOf(AudioFx.enabled.value) }
