@@ -13,6 +13,8 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
@@ -63,15 +65,42 @@ private val tabs = listOf(
 fun TarabBottomBar(
     selected: Int,
     onSelect: (Int) -> Unit,
-    backdrop: androidx.compose.ui.graphics.layer.GraphicsLayer? = null,
+    backdrop: android.graphics.Bitmap? = null,
 ) {
-    Row(
+    var bounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
             .padding(bottom = 16.dp)
+            .onGloballyPositioned { bounds = it.boundsInWindow() },
+    ) {
+        val shot = backdrop
+        val rect = bounds
+        if (shot != null && rect != null) {
+            Canvas(
+                modifier = Modifier
+                    .matchParentSize()
+                    .clip(RoundedCornerShape(30.dp)),
+            ) {
+                drawIntoCanvas { canvas ->
+                    val src = android.graphics.Rect(
+                        rect.left.toInt(),
+                        rect.top.toInt(),
+                        rect.right.toInt(),
+                        rect.bottom.toInt(),
+                    )
+                    val dst = android.graphics.Rect(0, 0, size.width.toInt(), size.height.toInt())
+                    val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
+                    canvas.nativeCanvas.drawBitmap(shot, src, dst, paint)
+                }
+            }
+        }
+        Row(
+        modifier = Modifier
+            .fillMaxWidth()
             .clip(RoundedCornerShape(30.dp))
-            .background(Card.copy(alpha = 0.93f))
+            .background(Card.copy(alpha = 0.40f))
             .border(
                 width = 1.dp,
                 color = if (LocalPalette.current.isDark) {
@@ -123,6 +152,7 @@ fun TarabBottomBar(
                     maxLines = 1,
                 )
             }
+        }
         }
     }
 }

@@ -367,20 +367,13 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
         persistPlaylists(updated)
     }
 
-    val contentLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
+    val backdrop = com.qafost.asmaany.ui.rememberBlurredBackdrop(enabled = true)
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Ink),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .drawWithContent {
-                    contentLayer.record { this@drawWithContent.drawContent() }
-                    drawLayer(contentLayer)
-                },
-        ) {
+        Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
                 when {
                     !hasPermission -> PermissionScreen {
@@ -631,7 +624,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
             TarabBottomBar(
                 selected = tab,
                 onSelect = { tab = it; albumDetail = null; artistDetail = null; playlistDetail = null },
-                backdrop = contentLayer,
+                backdrop = backdrop,
             )
         }
 
