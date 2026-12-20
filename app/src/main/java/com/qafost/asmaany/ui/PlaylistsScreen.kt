@@ -1,5 +1,9 @@
 package com.qafost.asmaany.ui
 
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.ListMusic
+import com.composables.icons.lucide.Plus
+import com.composables.icons.lucide.Trash2
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,10 +18,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -61,7 +61,7 @@ fun PlaylistsScreen(
                 Text("${playlists.size} قايمة", style = MaterialTheme.typography.labelSmall)
             }
             CircleIconButton(
-                icon = Icons.Rounded.Add,
+                icon = Lucide.Plus,
                 contentDescription = "قايمة جديدة",
                 onClick = { showDialog = true },
                 size = 42.dp,
@@ -74,7 +74,7 @@ fun PlaylistsScreen(
             EmptyState(
                 title = "مفيش قوايم لسه",
                 subtitle = "اعمل قايمة وحدّد الأغاني اللي تحبها فيها — كل ده على تليفونك.",
-                icon = Icons.Rounded.QueueMusic,
+                icon = Lucide.ListMusic,
                 actionLabel = "قايمة جديدة",
                 onAction = { showDialog = true },
             )
@@ -165,11 +165,11 @@ fun PlaylistDetailScreen(
         ) {
             Text("أغاني القايمة", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             CircleIconButton(
-                icon = Icons.Rounded.Add,
+                icon = Lucide.Plus,
                 contentDescription = "أضف أغاني",
                 onClick = onAddSongs,
                 size = 38.dp,
-                background = Color.White.copy(alpha = 0.07f),
+                background = SoftButton,
                 tint = Accent,
                 iconSize = 18.dp,
             )
@@ -179,7 +179,7 @@ fun PlaylistDetailScreen(
             EmptyState(
                 title = "القايمة فاضية",
                 subtitle = "دوس + واختار من مكتبتك.",
-                icon = Icons.Rounded.QueueMusic,
+                icon = Lucide.ListMusic,
                 actionLabel = "أضف أغاني",
                 onAction = onAddSongs,
             )
@@ -196,7 +196,7 @@ fun PlaylistDetailScreen(
                             )
                         }
                         CircleIconButton(
-                            icon = Icons.Rounded.Delete,
+                            icon = Lucide.Trash2,
                             contentDescription = "شيل من القايمة",
                             onClick = { onRemoveSong(song) },
                             size = 32.dp,

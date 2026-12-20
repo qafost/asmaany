@@ -1,5 +1,7 @@
 package com.qafost.asmaany.ui
 
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Ellipsis
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,8 +19,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.qafost.asmaany.data.Album
 import com.qafost.asmaany.data.Artist
+import com.qafost.asmaany.data.Playlist
 import com.qafost.asmaany.data.Song
 import com.qafost.asmaany.player.NowPlayingState
 
@@ -49,6 +50,9 @@ fun LibraryScreen(
     onOpenArtist: (Artist) -> Unit,
     onOpenFolder: (String, List<Song>) -> Unit,
     onOpenTools: () -> Unit,
+    playlists: List<Playlist>,
+    onCreatePlaylist: (String) -> Unit,
+    onOpenPlaylist: (Playlist) -> Unit,
 ) {
     var tab by remember { mutableIntStateOf(0) }
 
@@ -62,11 +66,11 @@ fun LibraryScreen(
         ) {
             Text("مكتبتي", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
             CircleIconButton(
-                icon = Icons.Rounded.MoreHoriz,
+                icon = Lucide.Ellipsis,
                 contentDescription = "ضبط المكتبة",
                 onClick = onOpenTools,
                 size = 38.dp,
-                background = Color.White.copy(alpha = 0.07f),
+                background = SoftButton,
                 tint = TextSecondary,
             )
         }
@@ -80,6 +84,7 @@ fun LibraryScreen(
             item { FilterChip("ألبومات", tab == 2) { tab = 2 } }
             item { FilterChip("فنانين", tab == 3) { tab = 3 } }
             item { FilterChip("فولدرات", tab == 4) { tab = 4 } }
+            item { FilterChip("قوايم", tab == 5) { tab = 5 } }
         }
         Spacer(Modifier.height(12.dp))
 
@@ -100,7 +105,7 @@ fun LibraryScreen(
                     EmptyState(
                         title = "مفيش مفضلة لسه",
                         subtitle = "دوس على القلب في شاشة التشغيل والأغنية هتتحفظ هنا.",
-                        icon = Icons.Rounded.MoreHoriz,
+                        icon = Lucide.Ellipsis,
                     )
                 } else {
                     LazyColumn(contentPadding = PaddingValues(bottom = 22.dp)) {
@@ -147,6 +152,14 @@ fun LibraryScreen(
                     }
                 }
             }
+
+            5 -> PlaylistsScreen(
+                playlists = playlists,
+                songs = songs,
+                nowPlaying = nowPlaying,
+                onCreate = onCreatePlaylist,
+                onOpen = onOpenPlaylist,
+            )
 
             4 -> LazyColumn(contentPadding = PaddingValues(bottom = 22.dp)) {
                 items(folders, key = { it.first }) { entry ->

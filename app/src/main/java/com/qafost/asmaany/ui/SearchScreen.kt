@@ -1,5 +1,8 @@
 package com.qafost.asmaany.ui
 
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Search
+import com.composables.icons.lucide.X
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,9 +20,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -78,7 +78,7 @@ fun SearchScreen(
                     .padding(horizontal = 18.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Rounded.Search, contentDescription = null, tint = TextSecondary)
+                Icon(Lucide.Search, contentDescription = null, tint = TextSecondary)
                 Spacer(Modifier.height(0.dp))
                 Box(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     if (query.isEmpty()) {
@@ -99,11 +99,11 @@ fun SearchScreen(
                 }
                 if (query.isNotEmpty()) {
                     CircleIconButton(
-                        icon = Icons.Rounded.Close,
+                        icon = Lucide.X,
                         contentDescription = "مسح",
                         onClick = { query = "" },
                         size = 26.dp,
-                        background = Color.White.copy(alpha = 0.08f),
+                        background = SoftButton,
                         tint = TextSecondary,
                         iconSize = 14.dp,
                     )
@@ -115,13 +115,13 @@ fun SearchScreen(
             q.isBlank() -> EmptyState(
                 title = "ابحث في مكتبتك",
                 subtitle = "اكتب حرف واحد ونبدأ ندور في الأغاني والألبومات والفنانين اللي على تليفونك.",
-                icon = Icons.Rounded.Search,
+                icon = Lucide.Search,
             )
 
             matchedSongs.isEmpty() && matchedAlbums.isEmpty() && matchedArtists.isEmpty() -> EmptyState(
                 title = "مفيش نتايج",
                 subtitle = "جرّب كلمة تانية — كل البحث بيحصل على تليفونك، من غير نت.",
-                icon = Icons.Rounded.Search,
+                icon = Lucide.Search,
             )
 
             else -> LazyColumn(contentPadding = PaddingValues(bottom = 22.dp)) {

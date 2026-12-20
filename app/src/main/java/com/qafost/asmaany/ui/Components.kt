@@ -1,5 +1,10 @@
 package com.qafost.asmaany.ui
 
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Music
+import com.composables.icons.lucide.Pause
+import com.composables.icons.lucide.Play
+import com.composables.icons.lucide.Shuffle
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -17,11 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -85,7 +85,7 @@ fun Artwork(
             )
         } else if (showIcon) {
             Icon(
-                imageVector = Icons.Rounded.MusicNote,
+                imageVector = Lucide.Music,
                 contentDescription = null,
                 tint = Color.White.copy(alpha = 0.22f),
                 modifier = Modifier.size(iconSize),
@@ -127,7 +127,7 @@ fun CircleIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 40.dp,
-    background: Color = Color.White.copy(alpha = 0.07f),
+    background: Color = SoftButton,
     tint: Color = TextPrimary,
     iconSize: Dp = 20.dp,
 ) {
@@ -161,7 +161,7 @@ fun AccentPlayButton(
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+            imageVector = if (isPlaying) Lucide.Pause else Lucide.Play,
             contentDescription = if (isPlaying) "إيقاف مؤقت" else "تشغيل",
             tint = Ink,
             modifier = Modifier.size(iconSize),
@@ -238,12 +238,12 @@ fun MediaRow(
             modifier = Modifier
                 .size(38.dp)
                 .clip(CircleShape)
-                .background(if (isCurrent) Accent else Color.White.copy(alpha = 0.08f))
+                .background(if (isCurrent) Accent else SoftButton)
                 .clickable(onClick = onPlay),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = if (isCurrent && isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                imageVector = if (isCurrent && isPlaying) Lucide.Pause else Lucide.Play,
                 contentDescription = "تشغيل",
                 tint = if (isCurrent) Ink else TextPrimary,
                 modifier = Modifier.size(18.dp),
@@ -363,7 +363,7 @@ fun MiniPlayer(
             )
         }
         CircleIconButton(
-            icon = if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+            icon = if (state.isPlaying) Lucide.Pause else Lucide.Play,
             contentDescription = "تشغيل",
             onClick = onToggle,
             size = 36.dp,
@@ -373,11 +373,11 @@ fun MiniPlayer(
         )
         Spacer(Modifier.width(6.dp))
         CircleIconButton(
-            icon = Icons.Rounded.Shuffle,
+            icon = Lucide.Shuffle,
             contentDescription = "عشوائي",
             onClick = onNext,
             size = 34.dp,
-            background = Color.White.copy(alpha = 0.07f),
+            background = SoftButton,
             tint = TextSecondary,
             iconSize = 17.dp,
         )
@@ -388,7 +388,7 @@ fun MiniPlayer(
 fun EmptyState(
     title: String,
     subtitle: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Rounded.MusicNote,
+    icon: androidx.compose.ui.graphics.vector.ImageVector = Lucide.Music,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
@@ -398,7 +398,7 @@ fun EmptyState(
         verticalArrangement = Arrangement.Center,
     ) {
         Box(
-            modifier = Modifier.size(88.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.05f)),
+            modifier = Modifier.size(88.dp).clip(CircleShape).background(SoftButton),
             contentAlignment = Alignment.Center,
         ) {
             Icon(icon, contentDescription = null, tint = Accent, modifier = Modifier.size(34.dp))

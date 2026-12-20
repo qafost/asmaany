@@ -1,5 +1,8 @@
 package com.qafost.asmaany.ui
 
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Search
+import com.composables.icons.lucide.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -18,8 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +48,7 @@ fun HomeScreen(
     onOpenAlbum: (Album) -> Unit,
     onOpenArtist: (Artist) -> Unit,
     onOpenSearch: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     val hero = albums.firstOrNull()
     val colors = rememberArtColors(hero?.artSong?.id, hero?.name.orEmpty())
@@ -73,11 +76,19 @@ fun HomeScreen(
                         Text("أسمعني", style = MaterialTheme.typography.displayLarge)
                     }
                     CircleIconButton(
-                        icon = Icons.Rounded.Search,
+                        icon = Lucide.Search,
                         contentDescription = "بحث",
                         onClick = onOpenSearch,
                         size = 42.dp,
-                        background = Color.White.copy(alpha = 0.07f),
+                        background = SoftButton,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    CircleIconButton(
+                        icon = Lucide.Settings,
+                        contentDescription = "الإعدادات",
+                        onClick = onOpenSettings,
+                        size = 42.dp,
+                        background = SoftButton,
                     )
                 }
             }

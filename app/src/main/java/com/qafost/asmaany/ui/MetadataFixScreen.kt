@@ -1,5 +1,8 @@
 package com.qafost.asmaany.ui
 
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.ArrowLeft
+import com.composables.icons.lucide.Sparkles
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -18,9 +21,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -62,11 +62,11 @@ fun MetadataFixScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CircleIconButton(
-                icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                icon = Lucide.ArrowLeft,
                 contentDescription = "رجوع",
                 onClick = onBack,
                 size = 40.dp,
-                background = Color.White.copy(alpha = 0.07f),
+                background = SoftButton,
             )
             Spacer(Modifier.width(12.dp))
             Column {
@@ -79,7 +79,7 @@ fun MetadataFixScreen(
             EmptyState(
                 title = "المكتبة مضبوطة",
                 subtitle = "كل أغنية عندها فنان وألبوم. مفيش حاجة محتاجة تصليح.",
-                icon = Icons.Rounded.AutoFixHigh,
+                icon = Lucide.Sparkles,
             )
         } else {
             LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {

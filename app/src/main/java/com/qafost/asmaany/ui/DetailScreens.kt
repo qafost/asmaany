@@ -1,5 +1,8 @@
 package com.qafost.asmaany.ui
 
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.ArrowLeft
+import com.composables.icons.lucide.Play
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,9 +21,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,11 +52,11 @@ fun DetailHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CircleIconButton(
-                icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                icon = Lucide.ArrowLeft,
                 contentDescription = "رجوع",
                 onClick = onBack,
                 size = 40.dp,
-                background = Color.White.copy(alpha = 0.07f),
+                background = SoftButton,
             )
         }
         Row(
@@ -89,7 +89,7 @@ fun DetailHeader(
                         .padding(horizontal = 18.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Ink, modifier = Modifier.size(18.dp))
+                    Icon(Lucide.Play, contentDescription = null, tint = Ink, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("شغّل الكل", style = MaterialTheme.typography.titleMedium, color = Ink)
                 }

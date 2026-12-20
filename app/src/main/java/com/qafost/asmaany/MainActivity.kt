@@ -76,6 +76,8 @@ import com.qafost.asmaany.ui.PlaylistDetailScreen
 import com.qafost.asmaany.ui.PlaylistsScreen
 import com.qafost.asmaany.ui.RadioScreen
 import com.qafost.asmaany.ui.SearchScreen
+import com.qafost.asmaany.ui.SettingsScreen
+import com.qafost.asmaany.ui.ThemeMode
 import com.qafost.asmaany.ui.SongPickerDialog
 import com.qafost.asmaany.ui.TextSecondary
 import com.qafost.asmaany.ui.TarabBottomBar
@@ -89,10 +91,23 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         readIntent(intent)
+        val prefs = getSharedPreferences("asmaany_settings", MODE_PRIVATE)
         setContent {
-            AsmaanyTheme {
+            var themeMode by remember {
+                mutableStateOf(
+                    runCatching { ThemeMode.valueOf(prefs.getString("theme", "SYSTEM") ?: "SYSTEM") }
+                        .getOrDefault(ThemeMode.SYSTEM),
+                )
+            }
+            AsmaanyTheme(mode = themeMode) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    AsmaanyRoot()
+                    AsmaanyRoot(
+                        themeMode = themeMode,
+                        onThemeMode = { mode ->
+                            themeMode = mode
+                            prefs.edit().putString("theme", mode.name).apply()
+                        },
+                    )
                 }
             }
         }
@@ -137,7 +152,7 @@ private fun hasAudioPermission(context: Context): Boolean =
     context.checkSelfPermission(audioPermission()) == PackageManager.PERMISSION_GRANTED
 
 @Composable
-private fun AsmaanyRoot() {
+private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) {
     val context = LocalContext.current
     val app = context.applicationContext as AsmaanyApp
     val scope = rememberCoroutineScope()
@@ -153,6 +168,7 @@ private fun AsmaanyRoot() {
     var playlistDetail by remember { mutableStateOf<Playlist?>(null) }
     var folderDetail by remember { mutableStateOf<Pair<String, List<Song>>?>(null) }
     var showMetadataFixer by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
     var voiceHint by remember { mutableStateOf<String?>(null) }
     val voiceController = remember { VoiceController(context) }
     val audioManager = remember { context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager }
@@ -253,7 +269,7 @@ private fun AsmaanyRoot() {
             "library" -> tab = 1
             "search" -> tab = 2
             "radio" -> tab = 3
-            "playlists" -> tab = 4
+            "playlists" -> tab = 1
             "album" -> albumDetail = albums.firstOrNull()
             "artist" -> artistDetail = artists.firstOrNull()
         }
@@ -297,6 +313,13 @@ private fun AsmaanyRoot() {
                     loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(color = Accent, strokeWidth = 2.dp)
                     }
+
+                    showSettings -> SettingsScreen(
+                        themeMode = themeMode,
+                        onThemeMode = onThemeMode,
+                        onOpenMetadataFix = { showSettings = false; showMetadataFixer = true },
+                        onBack = { showSettings = false },
+                    )
 
                     showMetadataFixer -> MetadataFixScreen(
                         songs = songsToFix,
@@ -385,6 +408,7 @@ private fun AsmaanyRoot() {
                             onOpenAlbum = { albumDetail = it },
                             onOpenArtist = { artistDetail = it },
                             onOpenSearch = { tab = 2 },
+                            onOpenSettings = { showSettings = true },
                         )
 
                         1 -> LibraryScreen(
@@ -399,6 +423,17 @@ private fun AsmaanyRoot() {
                             onOpenArtist = { artistDetail = it },
                             onOpenFolder = { name, list -> folderDetail = name to list },
                             onOpenTools = { showMetadataFixer = true },
+                            playlists = playlists.filter { it.id != FAVORITES_ID },
+                            onCreatePlaylist = { name ->
+                                persistPlaylists(
+                                    playlists + Playlist(
+                                        id = "pl-${System.currentTimeMillis()}",
+                                        name = name,
+                                        songIds = emptyList(),
+                                    ),
+                                )
+                            },
+                            onOpenPlaylist = { playlistDetail = it },
                         )
 
                         2 -> SearchScreen(
@@ -418,19 +453,16 @@ private fun AsmaanyRoot() {
                             onToggle = { PlayerHub.togglePlayPause() },
                         )
 
-                        else -> PlaylistsScreen(
-                            playlists = playlists.filter { it.id != FAVORITES_ID },
+                        else -> HomeScreen(
                             songs = songs,
+                            albums = albums,
+                            artists = artists,
                             nowPlaying = nowPlaying,
-                            onCreate = { name ->
-                                val playlist = Playlist(
-                                    id = "pl-${System.currentTimeMillis()}",
-                                    name = name,
-                                    songIds = emptyList(),
-                                )
-                                persistPlaylists(playlists + playlist)
-                            },
-                            onOpen = { playlistDetail = it },
+                            onPlaySong = { song -> playFromList(songs, song) },
+                            onOpenAlbum = { albumDetail = it },
+                            onOpenArtist = { artistDetail = it },
+                            onOpenSearch = { tab = 2 },
+                            onOpenSettings = { showSettings = true },
                         )
                     }
                 }

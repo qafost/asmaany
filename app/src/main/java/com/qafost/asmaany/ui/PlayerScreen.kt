@@ -1,5 +1,18 @@
 package com.qafost.asmaany.ui
 
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.ChevronDown
+import com.composables.icons.lucide.Heart
+import com.composables.icons.lucide.ListMusic
+import com.composables.icons.lucide.Mic
+import com.composables.icons.lucide.Pause
+import com.composables.icons.lucide.Play
+import com.composables.icons.lucide.Repeat
+import com.composables.icons.lucide.Repeat1
+import com.composables.icons.lucide.Shuffle
+import com.composables.icons.lucide.SkipBack
+import com.composables.icons.lucide.SkipForward
+import com.composables.icons.lucide.Timer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,20 +33,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.PlaylistPlay
-import androidx.compose.material.icons.rounded.Repeat
-import androidx.compose.material.icons.rounded.RepeatOne
-import androidx.compose.material.icons.rounded.Shuffle
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -94,7 +93,7 @@ fun PlayerScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 CircleIconButton(
-                    icon = Icons.Rounded.KeyboardArrowDown,
+                    icon = Lucide.ChevronDown,
                     contentDescription = "قفل المشغّل",
                     onClick = onClose,
                 )
@@ -106,17 +105,17 @@ fun PlayerScreen(
                 )
                 Spacer(Modifier.weight(1f))
                 CircleIconButton(
-                    icon = Icons.Rounded.Mic,
+                    icon = Lucide.Mic,
                     contentDescription = "تشغيل بالصوت",
                     onClick = onVoice,
                     size = 40.dp,
-                    background = Color.White.copy(alpha = 0.07f),
+                    background = SoftButton,
                     tint = Accent,
                     iconSize = 19.dp,
                 )
                 Spacer(Modifier.width(8.dp))
                 CircleIconButton(
-                    icon = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                    icon = if (isFavorite) Lucide.Heart else Lucide.Heart,
                     contentDescription = "المفضلة",
                     onClick = onToggleFavorite,
                     tint = if (isFavorite) Accent else TextPrimary,
@@ -269,7 +268,7 @@ private fun CircleLayout(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             CircleIconButton(
-                icon = Icons.Rounded.Shuffle,
+                icon = Lucide.Shuffle,
                 contentDescription = "عشوائي",
                 onClick = onShuffle,
                 size = 42.dp,
@@ -277,24 +276,24 @@ private fun CircleLayout(
                 tint = if (state.shuffle) Accent else TextSecondary,
             )
             CircleIconButton(
-                icon = Icons.Rounded.SkipPrevious,
+                icon = Lucide.SkipBack,
                 contentDescription = "السابق",
                 onClick = onPrevious,
                 size = 52.dp,
-                background = Color.White.copy(alpha = 0.08f),
+                background = SoftButton,
                 iconSize = 24.dp,
             )
             AccentPlayButton(isPlaying = state.isPlaying, onClick = onToggle, size = 68.dp, iconSize = 30.dp)
             CircleIconButton(
-                icon = Icons.Rounded.SkipNext,
+                icon = Lucide.SkipForward,
                 contentDescription = "التالي",
                 onClick = onNext,
                 size = 52.dp,
-                background = Color.White.copy(alpha = 0.08f),
+                background = SoftButton,
                 iconSize = 24.dp,
             )
             CircleIconButton(
-                icon = Icons.Rounded.Bedtime,
+                icon = Lucide.Timer,
                 contentDescription = "مؤقت النوم",
                 onClick = onOpenTimer,
                 size = 42.dp,
@@ -365,7 +364,7 @@ private fun CardLayout(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 CircleIconButton(
-                    icon = Icons.Rounded.Shuffle,
+                    icon = Lucide.Shuffle,
                     contentDescription = "عشوائي",
                     onClick = onShuffle,
                     size = 40.dp,
@@ -373,11 +372,11 @@ private fun CardLayout(
                     tint = if (state.shuffle) Accent else TextSecondary,
                 )
                 CircleIconButton(
-                    icon = Icons.Rounded.SkipPrevious,
+                    icon = Lucide.SkipBack,
                     contentDescription = "السابق",
                     onClick = onPrevious,
                     size = 46.dp,
-                    background = Color.White.copy(alpha = 0.08f),
+                    background = SoftButton,
                     iconSize = 22.dp,
                 )
                 Box(
@@ -390,22 +389,22 @@ private fun CardLayout(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        imageVector = if (state.isPlaying) Lucide.Pause else Lucide.Play,
                         contentDescription = "تشغيل",
                         tint = Ink,
                         modifier = Modifier.size(26.dp),
                     )
                 }
                 CircleIconButton(
-                    icon = Icons.Rounded.SkipNext,
+                    icon = Lucide.SkipForward,
                     contentDescription = "التالي",
                     onClick = onNext,
                     size = 46.dp,
-                    background = Color.White.copy(alpha = 0.08f),
+                    background = SoftButton,
                     iconSize = 22.dp,
                 )
                 CircleIconButton(
-                    icon = if (state.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                    icon = if (state.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE) Lucide.Repeat1 else Lucide.Repeat,
                     contentDescription = "تكرار",
                     onClick = onRepeat,
                     size = 40.dp,
@@ -431,7 +430,7 @@ private fun CardLayout(
                 modifier = Modifier.weight(1f),
             )
             Icon(
-                imageVector = Icons.Rounded.PlaylistPlay,
+                imageVector = Lucide.ListMusic,
                 contentDescription = null,
                 tint = TextTertiary,
                 modifier = Modifier.size(18.dp),
@@ -479,6 +478,7 @@ private fun ThinSeekBar(
     onDrag: (Float) -> Unit,
     onDragEnd: (Float) -> Unit,
 ) {
+    val accentColor = Accent
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -504,12 +504,12 @@ private fun ThinSeekBar(
             )
             val filled = size.width * progress.coerceIn(0f, 1f)
             drawRoundRect(
-                color = Accent,
+                color = accentColor,
                 topLeft = Offset(0f, centerY - trackHeight / 2f),
                 size = androidx.compose.ui.geometry.Size(filled, trackHeight),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(trackHeight),
             )
-            drawCircle(color = Accent, radius = dotRadius, center = Offset(filled, centerY))
+            drawCircle(color = accentColor, radius = dotRadius, center = Offset(filled, centerY))
         }
     }
 }
