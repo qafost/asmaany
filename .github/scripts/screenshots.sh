@@ -1,99 +1,91 @@
 #!/usr/bin/env bash
-# بيولّد أغاني تجريبية بغلاف وصوت حقيقي، يحطها على الذاكرة،
-# وبعدين يفتح التطبيق ويصوّر كل شاشة.
+# بيولّد أغاني تجريبية بغلاف وصوت حقيقي، يحطها على ذاكرة المحاكي،
+# وبعدين يفتح التطبيق ويصوّر كل شاشة من التطبيق شغال.
 set -euo pipefail
+export LANG=C.UTF-8
+export LC_ALL=C.UTF-8
+trap 'echo "!! فشل عند السطر $LINENO"' ERR
 
 PACKAGE="com.qafost.asmaany"
 APK="app/build/outputs/apk/release/app-release.apk"
 OUT="screenshots"
-mkdir -p "$OUT"
 
-echo "== تجهيز ملفات الأغاني =="
-mkdir -p samples
-python3 - <<'PY'
-import os
-albums = [
-    ("midnight-cairo", "نص الليل في القاهرة", "كايرو ساوند", ["111111", "2A2A2A", "0F2E3D"]),
-    ("sahara-tape", "شريط الصحرا", "مصطفى عادل", ["33241A", "5A3A1E", "1C140F"]),
-    ("nile-keys", "مفاتيح النيل", "نور", ["123028", "1F4A3E", "0B1A16"]),
-]
-tracks = [
-    ("01 - حاجة تشبه الصبح", "midnight-cairo", 0),
-    ("02 - تاكسي ٤ الفجر", "midnight-cairo", 1),
-    ("03 - كوبري أكتوبر", "midnight-cairo", 2),
-    ("01 - رمل ونجوم", "sahara-tape", 0),
-    ("02 - قهوة على الطريق", "sahara-tape", 1),
-    ("01 - نغمة النيل", "nile-keys", 0),
-    ("02 - سلم مينور", "nile-keys", 1),
-    ("03 - حبر أزرق", "nile-keys", 2),
-]
-for slug, album, artist, colors in albums:
-    os.makedirs("samples/" + slug, exist_ok=True)
-    open(f"samples/{slug}/meta.txt", "w").write(f"{album}|{artist}|{colors[0]}")
-for title, slug, idx in tracks:
-    open(f"samples/{slug}/{idx}.title", "w").write(title)
-PY
+rm -rf "$OUT" samples
+mkdir -p "$OUT" samples
+echo "== 1/5 توليد الأغاني =="
 
-i=0
-for meta in samples/*/meta.txt; do
-  dir=$(dirname "$meta")
-  IFS='|' read -r album artist color < "$meta"
-  # غلاف الألبوم: تدرّج لوني مع مربع داكن
-  ffmpeg -y -loglevel error -f lavfi -i "gradients=s=600x600:c0=0x$color:c1=0x0B0B10:x0=0:y0=0:x1=600:y1=600:d=1" -frames:v 1 "$dir/cover.png"
-  for t in "$dir"/*.title; do
-    title=$(cat "$t")
-    idx=$(basename "$t" .title)
-    dur=$((140 + (i % 5) * 23))
-    # نغمة حقيقية مسموعة (كورد بسيط) بمساحة 8 ثواني كفاية للاختبار
-    ffmpeg -y -loglevel error -f lavfi -i "sine=frequency=$((220 + i * 37)):duration=8" \
-      -i "$dir/cover.png" -map 0:a -map 1:v -c:v mjpeg -id3v2_version 3 \
-      -metadata title="$title" -metadata artist="$artist" -metadata album="$album" \
-      -metadata track="$((i + 1))" \
-      -metadata:s:v title="Album cover" -metadata:s:v comment="Cover (front)" \
-      "$dir/$idx.mp3"
-    i=$((i + 1))
-  done
-done
+gen() {
+  local dir="$1" album="$2" artist="$3" color="$4" idx="$5" title="$6"
+  mkdir -p "samples/$dir"
+  if [ ! -f "samples/$dir/cover.png" ]; then
+    ffmpeg -y -loglevel error -f lavfi \
+      -i "gradients=s=600x600:c0=0x$color:c1=0x0B0B10:x0=0:y0=0:x1=600:y1=600:d=1" \
+      -frames:v 1 "samples/$dir/cover.png"
+  fi
+  ffmpeg -y -loglevel error \
+    -f lavfi -i "sine=frequency=$((180 + idx * 41)):duration=10" \
+    -i "samples/$dir/cover.png" \
+    -map 0:a -map 1:v -c:v mjpeg -id3v2_version 3 \
+    -metadata title="$title" -metadata artist="$artist" -metadata album="$album" \
+    -metadata track="$idx" \
+    -metadata:s:v title="Album cover" -metadata:s:v comment="Cover (front)" \
+    "samples/$dir/$idx.mp3"
+  echo "  - $title"
+}
 
-echo "== نسخ الأغاني على الذاكرة =="
-adb shell mkdir -p /sdcard/Music || true
+gen cairo "نص الليل في القاهرة" "كايرو ساوند" "221440" 1 "حاجة تشبه الصبح"
+gen cairo "نص الليل في القاهرة" "كايرو ساوند" "221440" 2 "تاكسي ٤ الفجر"
+gen cairo "نص الليل في القاهرة" "كايرو ساوند" "221440" 3 "كوبري أكتوبر"
+gen sahara "شريط الصحرا" "مصطفى عادل" "3A2414" 1 "رمل ونجوم"
+gen sahara "شريط الصحرا" "مصطفى عادل" "3A2414" 2 "قهوة على الطريق"
+gen nile "مفاتيح النيل" "نور" "123A32" 1 "نغمة النيل"
+gen nile "مفاتيح النيل" "نور" "123A32" 2 "سلم مينور"
+gen nile "مفاتيح النيل" "نور" "123A32" 3 "حبر أزرق"
+
+echo "== 2/5 نسخ الأغاني على الذاكرة =="
+adb shell mkdir -p /sdcard/Music
 for f in samples/*/*.mp3; do
-  adb push "$f" "/sdcard/Music/$(basename "$(dirname "$f")")-$(basename "$f")"
+  adb push "$f" "/sdcard/Music/$(basename "$(dirname "$f")")-$(basename "$f")" > /dev/null
 done
-for f in $(adb shell ls /sdcard/Music); do
-  adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Music/$f" > /dev/null || true
+adb shell am broadcast -a android.intent.action.MEDIA_MOUNTED -d file:///sdcard > /dev/null || true
+for f in samples/*/*.mp3; do
+  n="$(basename "$(dirname "$f")")-$(basename "$f")"
+  adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Music/$n" > /dev/null || true
 done
-adb shell content query --uri content://media/external/audio/media --projection title 2>/dev/null | head -20 || true
+sleep 3
+echo "--- اللي اتقرأ في MediaStore:"
+adb shell content query --uri content://media/external/audio/media --projection title:artist 2>&1 | head -20 || true
 
-echo "== تثبيت التطبيق =="
+echo "== 3/5 تثبيت التطبيق =="
 adb install -r "$APK"
 adb shell pm grant "$PACKAGE" android.permission.READ_MEDIA_AUDIO || true
 adb shell pm grant "$PACKAGE" android.permission.POST_NOTIFICATIONS || true
 
 shot() {
-  sleep "${2:-3}"
-  adb exec-out screencap -p > "$OUT/$1.png"
-  echo "captured $1"
+  local name="$1" wait="${2:-3}"
+  sleep "$wait"
+  adb exec-out screencap -p > "$OUT/$name.png"
+  echo "  صوّرت $name ($(stat -c%s "$OUT/$name.png") بايت)"
 }
 
-echo "== تصوير الشاشات =="
+echo "== 4/5 تصوير الشاشات =="
 adb shell am start -n "$PACKAGE/.MainActivity" > /dev/null
-shot 01-home 6
+shot 01-home 7
 
 adb shell am start -n "$PACKAGE/.MainActivity" --es screen library > /dev/null
-shot 02-library 3
-
-adb shell am start -n "$PACKAGE/.MainActivity" --es screen search > /dev/null
-shot 03-search 3
+shot 02-library 4
 
 adb shell am start -n "$PACKAGE/.MainActivity" --es screen radio > /dev/null
-shot 04-radio 3
+shot 03-radio 4
 
 adb shell am start -n "$PACKAGE/.MainActivity" --es screen album > /dev/null
-shot 05-album 3
+shot 04-album 4
 
 adb shell am start -n "$PACKAGE/.MainActivity" --es screen player > /dev/null
-shot 06-player 6
+shot 05-player 7
 
-echo "== خلاص =="
+adb shell am start -n "$PACKAGE/.MainActivity" --es screen search > /dev/null
+shot 06-search 4
+
+echo "== 5/5 خلاص =="
 ls -la "$OUT"
