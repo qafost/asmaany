@@ -65,30 +65,11 @@ fun TarabBottomBar(
     onSelect: (Int) -> Unit,
     backdrop: androidx.compose.ui.graphics.layer.GraphicsLayer? = null,
 ) {
-    var barTop by remember { mutableStateOf(0f) }
-    Box(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
             .padding(bottom = 16.dp)
-            .onGloballyPositioned { barTop = it.positionInRoot().y },
-    ) {
-        if (backdrop != null) {
-            Canvas(
-                modifier = Modifier
-                    .matchParentSize()
-                    .clip(RoundedCornerShape(30.dp))
-                    .graphicsLayer {
-                        renderEffect = BlurEffect(4f, 4f, TileMode.Clamp)
-                        translationY = -barTop
-                    },
-            ) {
-                drawLayer(backdrop)
-            }
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
             .clip(RoundedCornerShape(30.dp))
             .background(Card.copy(alpha = 0.62f))
             .border(
