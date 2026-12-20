@@ -50,6 +50,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.qafost.asmaany.player.NowPlayingState
@@ -481,6 +483,7 @@ private fun ThinSeekBar(
     onDragEnd: (Float) -> Unit,
 ) {
     val accentColor = Accent
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -489,7 +492,8 @@ private fun ThinSeekBar(
                 detectHorizontalDragGestures(
                     onDragEnd = { onDragEnd(lastFraction) },
                 ) { change, _ ->
-                    lastFraction = (change.position.x / size.width.toFloat()).coerceIn(0f, 1f)
+                    val raw = change.position.x / size.width.toFloat()
+                    lastFraction = (if (rtl) 1f - raw else raw).coerceIn(0f, 1f)
                     onDrag(lastFraction)
                 }
             },
@@ -505,13 +509,16 @@ private fun ThinSeekBar(
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(trackHeight),
             )
             val filled = size.width * progress.coerceIn(0f, 1f)
+            // في RTL التقدّم يبدأ من اليمين زي اتجاه القراءة
+            val fillLeft = if (rtl) size.width - filled else 0f
             drawRoundRect(
                 color = accentColor,
-                topLeft = Offset(0f, centerY - trackHeight / 2f),
+                topLeft = Offset(fillLeft, centerY - trackHeight / 2f),
                 size = androidx.compose.ui.geometry.Size(filled, trackHeight),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(trackHeight),
             )
-            drawCircle(color = accentColor, radius = dotRadius, center = Offset(filled, centerY))
+            val dotX = if (rtl) size.width - filled else filled
+            drawCircle(color = accentColor, radius = dotRadius, center = Offset(dotX, centerY))
         }
     }
 }

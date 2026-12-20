@@ -277,7 +277,10 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
             "search" -> tab = 2
             "radio" -> tab = 3
             "playlists" -> tab = 1
-            "settings" -> showSettings = true
+            "settings" -> {
+                playerOpen = false
+                showSettings = true
+            }
             "home" -> {
                 showSettings = false
                 playerOpen = false
