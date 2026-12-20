@@ -206,7 +206,7 @@ fun EditorialPlayer(
                 }
             }
 
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.weight(0.78f))
 
             Row(
                 Modifier
