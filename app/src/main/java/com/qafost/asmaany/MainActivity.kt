@@ -65,13 +65,13 @@ import com.qafost.asmaany.ui.AsmaanyTheme
 import com.qafost.asmaany.ui.EmptyState
 import com.qafost.asmaany.ui.DriveModeScreen
 import com.qafost.asmaany.ui.DuplicatesScreen
-import com.qafost.asmaany.ui.HomeScreen
+import com.qafost.asmaany.ui.design.EditorialHome
 import com.qafost.asmaany.ui.Ink
 import com.qafost.asmaany.ui.LibraryScreen
 import com.qafost.asmaany.ui.FolderDetailScreen
 import com.qafost.asmaany.ui.MetadataFixScreen
-import com.qafost.asmaany.ui.MiniPlayer
-import com.qafost.asmaany.ui.PlayerScreen
+import com.qafost.asmaany.ui.design.EdMiniPlayer
+import com.qafost.asmaany.ui.design.EditorialPlayer
 import com.qafost.asmaany.ui.PlaylistDetailScreen
 import com.qafost.asmaany.ui.PlaylistsScreen
 import com.qafost.asmaany.ui.RadioScreen
@@ -81,7 +81,7 @@ import com.qafost.asmaany.ui.SettingsScreen
 import com.qafost.asmaany.ui.ThemeMode
 import com.qafost.asmaany.ui.SongPickerDialog
 import com.qafost.asmaany.ui.TextSecondary
-import com.qafost.asmaany.ui.TarabBottomBar
+import com.qafost.asmaany.ui.design.EdPillBar
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import com.qafost.asmaany.voice.VoiceCommand
@@ -506,7 +506,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                     )
 
                     else -> when (tab) {
-                        0 -> HomeScreen(
+                        0 -> EditorialHome(
                             songs = songs,
                             albums = albums,
                             artists = artists,
@@ -613,7 +613,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                 )
             }
             if (nowPlaying.hasItem && !playerOpen) {
-                MiniPlayer(
+                EdMiniPlayer(
                     state = nowPlaying,
                     onOpen = { playerOpen = true },
                     onToggle = { PlayerHub.togglePlayPause() },
@@ -621,15 +621,14 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                 )
             }
 
-            TarabBottomBar(
+            EdPillBar(
                 selected = tab,
                 onSelect = { tab = it; albumDetail = null; artistDetail = null; playlistDetail = null },
-                backdrop = backdrop,
             )
         }
 
         if (playerOpen) {
-            PlayerScreen(
+            EditorialPlayer(
                 state = nowPlaying,
                 isFavorite = isCurrentFavorite,
                 onToggleFavorite = { toggleFavorite() },

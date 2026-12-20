@@ -1,0 +1,161 @@
+package com.qafost.asmaany.ui.design
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.qafost.asmaany.ui.Arabic
+import com.qafost.asmaany.ui.ThemeMode
+
+/**
+ * نظام تصميم «أسمعني» التحريري — مبني من الصفر.
+ *
+ * الفكرة: مفيش كروت ومفيش ظلال. المحتوى قاعد على السطح مباشرة،
+ * والفصل بين الأقسام بخط رفيع 1dp. أكسنت واحد نحاسي، تايبوغرافي كبير،
+ * والقوايم نصّية طويلة بدل الشبكات.
+ */
+data class EdColors(
+    val bg: Color,
+    val ink: Color,
+    val inkDim: Color,
+    val inkFaint: Color,
+    /** نحاسي للتعبئة والعناصر الكبيرة. */
+    val copper: Color,
+    /** نحاسي مقروء للنصوص الصغيرة — مضمون فوق 4.5:1 في الثيمين. */
+    val copperInk: Color,
+    val rule: Color,
+    val ruleStrong: Color,
+    val track: Color,
+    val pill: Color,
+    val pillBorder: Color,
+    val isDark: Boolean,
+)
+
+/** ليلي: أسود عميق + كريمي. النحاسي #C9A227 = 8.18:1 على الأسود. */
+val EdDark = EdColors(
+    bg = Color(0xFF0A0A0B),
+    ink = Color(0xFFF5F3EE),
+    inkDim = Color(0x73F5F3EE),
+    inkFaint = Color(0x59F5F3EE),
+    copper = Color(0xFFC9A227),
+    copperInk = Color(0xFFE0B93A),
+    rule = Color(0x12FFFFFF),
+    ruleStrong = Color(0x24FFFFFF),
+    track = Color(0x1FFFFFFF),
+    pill = Color(0x14FFFFFF),
+    pillBorder = Color(0x24FFFFFF),
+    isDark = true,
+)
+
+/** نهاري: عاجي + حبر. النحاسي للنص #8A6410 = 5.14:1 على العاجي. */
+val EdLight = EdColors(
+    bg = Color(0xFFFBFAF7),
+    ink = Color(0xFF141414),
+    inkDim = Color(0x8A141414),
+    inkFaint = Color(0x66141414),
+    copper = Color(0xFFC9A227),
+    copperInk = Color(0xFF8A6410),
+    rule = Color(0x14000000),
+    ruleStrong = Color(0x1F000000),
+    track = Color(0x1A000000),
+    pill = Color(0xF2FFFFFF),
+    pillBorder = Color(0x14000000),
+    isDark = false,
+)
+
+val LocalEd = staticCompositionLocalOf { EdDark }
+
+/** مسافات موحّدة: 24 حرف الشاشة، 16 بين العناصر، 12 جوه الكتل. */
+object EdSpace {
+    val screenX = 24.dp
+    val section = 26.dp
+    val item = 16.dp
+    val tight = 10.dp
+    val pillHeight = 80.dp
+    val pillSide = 20.dp
+    val pillBottom = 16.dp
+}
+
+/**
+ * التايبوغرافي: Rubik بأوزانه الحقيقية. الأرقام tabular عشان المدد
+ * متترعشش وهي بتتغير.
+ */
+object EdType {
+    val display = TextStyle(
+        fontFamily = Arabic, fontWeight = FontWeight.Bold, fontSize = 42.sp,
+        lineHeight = 52.sp, letterSpacing = (-1.2).sp,
+    )
+    val h1 = TextStyle(
+        fontFamily = Arabic, fontWeight = FontWeight.Bold, fontSize = 30.sp,
+        lineHeight = 38.sp, letterSpacing = (-0.6).sp,
+    )
+    val h2 = TextStyle(
+        fontFamily = Arabic, fontWeight = FontWeight.Bold, fontSize = 22.sp,
+        lineHeight = 30.sp, letterSpacing = (-0.4).sp,
+    )
+    val h3 = TextStyle(
+        fontFamily = Arabic, fontWeight = FontWeight.SemiBold, fontSize = 17.sp,
+        lineHeight = 26.sp,
+    )
+    val title = TextStyle(
+        fontFamily = Arabic, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
+        lineHeight = 22.sp,
+    )
+    val body = TextStyle(
+        fontFamily = Arabic, fontWeight = FontWeight.Normal, fontSize = 13.sp,
+        lineHeight = 20.sp,
+    )
+    val meta = TextStyle(
+        fontFamily = Arabic, fontWeight = FontWeight.Medium, fontSize = 11.sp,
+        lineHeight = 16.sp,
+    )
+    val caps = TextStyle(
+        fontFamily = Arabic, fontWeight = FontWeight.SemiBold, fontSize = 10.sp,
+        lineHeight = 14.sp, letterSpacing = 1.6.sp,
+    )
+    /** أرقام بخط أحادي المسافة عشان المدد تفضل مصطفّة. */
+    val time = meta.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, letterSpacing = 0.sp)
+}
+
+@Composable
+fun EdTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> Unit) {
+    val dark = when (mode) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.DARK -> true
+        ThemeMode.LIGHT -> false
+    }
+    val ed = if (dark) EdDark else EdLight
+    val scheme = if (dark) {
+        darkColorScheme(
+            primary = ed.copper, onPrimary = ed.bg, secondary = ed.copper,
+            onSecondary = ed.bg, background = ed.bg, onBackground = ed.ink,
+            surface = ed.bg, onSurface = ed.ink, surfaceVariant = ed.bg, onSurfaceVariant = ed.inkDim,
+        )
+    } else {
+        lightColorScheme(
+            primary = ed.copperInk, onPrimary = Color.White, secondary = ed.copperInk,
+            onSecondary = Color.White, background = ed.bg, onBackground = ed.ink,
+            surface = ed.bg, onSurface = ed.ink, surfaceVariant = ed.bg, onSurfaceVariant = ed.inkDim,
+        )
+    }
+    val typography = Typography(
+        displayLarge = EdType.display.copy(color = ed.ink),
+        headlineMedium = EdType.h1.copy(color = ed.ink),
+        titleLarge = EdType.h2.copy(color = ed.ink),
+        titleMedium = EdType.title.copy(color = ed.ink),
+        bodyMedium = EdType.body.copy(color = ed.inkDim),
+        labelSmall = EdType.meta.copy(color = ed.inkFaint),
+    )
+    CompositionLocalProvider(LocalEd provides ed) {
+        MaterialTheme(colorScheme = scheme, typography = typography, content = content)
+    }
+}

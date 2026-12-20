@@ -169,11 +169,14 @@ fun AsmaanyTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> 
         ThemeMode.LIGHT -> false
     }
     val palette = if (dark) DarkPalette else LightPalette
+    val ed = if (dark) com.qafost.asmaany.ui.design.EdDark else com.qafost.asmaany.ui.design.EdLight
     CompositionLocalProvider(LocalPalette provides palette) {
-        MaterialTheme(
-            colorScheme = scheme(palette),
-            typography = typography(palette),
-            content = content,
-        )
+        CompositionLocalProvider(com.qafost.asmaany.ui.design.LocalEd provides ed) {
+            MaterialTheme(
+                colorScheme = scheme(palette),
+                typography = typography(palette),
+                content = content,
+            )
+        }
     }
 }
