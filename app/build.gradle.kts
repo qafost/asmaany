@@ -19,8 +19,8 @@ android {
         applicationId = "com.qafost.asmaany"
         minSdk = 24
         targetSdk = 35
-        versionCode = 14
-        versionName = "1.3.4"
+        versionCode = 15
+        versionName = "1.3.5"
     }
 
     signingConfigs {
@@ -69,6 +69,7 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("com.composables:icons-lucide-android:1.1.0")
+    implementation("dev.chrisbanes.haze:haze:1.5.3")
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-session:1.4.1")
     implementation("androidx.media3:media3-common:1.4.1")

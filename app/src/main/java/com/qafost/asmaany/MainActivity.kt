@@ -63,6 +63,7 @@ import com.qafost.asmaany.ui.AsmaanyTheme
 import com.qafost.asmaany.ui.EmptyState
 import com.qafost.asmaany.ui.DriveModeScreen
 import com.qafost.asmaany.ui.DuplicatesScreen
+import dev.chrisbanes.haze.haze
 import com.qafost.asmaany.ui.HomeScreen
 import com.qafost.asmaany.ui.Ink
 import com.qafost.asmaany.ui.LibraryScreen
@@ -355,10 +356,12 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
         persistPlaylists(updated)
     }
 
+    val hazeState = remember { dev.chrisbanes.haze.HazeState() }
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Ink),
+            .background(Ink)
+            .haze(hazeState),
     ) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
@@ -570,6 +573,11 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                 }
             }
 
+        }
+
+        Column(
+            modifier = Modifier.align(Alignment.BottomCenter),
+        ) {
             if (nowPlaying.hasItem && !playerOpen) {
                 MiniPlayer(
                     state = nowPlaying,
@@ -579,7 +587,11 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                 )
             }
 
-            TarabBottomBar(selected = tab, onSelect = { tab = it; albumDetail = null; artistDetail = null; playlistDetail = null })
+            TarabBottomBar(
+                selected = tab,
+                onSelect = { tab = it; albumDetail = null; artistDetail = null; playlistDetail = null },
+                hazeState = hazeState,
+            )
         }
 
         if (playerOpen) {
