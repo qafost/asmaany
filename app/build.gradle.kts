@@ -19,8 +19,8 @@ android {
         applicationId = "com.qafost.asmaany"
         minSdk = 24
         targetSdk = 35
-        versionCode = 16
-        versionName = "1.3.6"
+        versionCode = 17
+        versionName = "1.3.7"
     }
 
     signingConfigs {

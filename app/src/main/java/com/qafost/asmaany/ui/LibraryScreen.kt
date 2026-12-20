@@ -92,7 +92,7 @@ fun LibraryScreen(
         Spacer(Modifier.height(12.dp))
 
         when (tab) {
-            0 -> LazyColumn(contentPadding = PaddingValues(bottom = 132.dp)) {
+            0 -> LazyColumn(contentPadding = PaddingValues(bottom = 172.dp)) {
                 items(songs, key = { it.id }) { song ->
                     SongMediaRow(
                         song = song,
@@ -111,7 +111,7 @@ fun LibraryScreen(
                         icon = Lucide.Ellipsis,
                     )
                 } else {
-                    LazyColumn(contentPadding = PaddingValues(bottom = 132.dp)) {
+                    LazyColumn(contentPadding = PaddingValues(bottom = 172.dp)) {
                         items(favorites, key = { it.id }) { song ->
                             SongMediaRow(
                                 song = song,
@@ -170,7 +170,7 @@ fun LibraryScreen(
                 )
             }
 
-            4 -> LazyColumn(contentPadding = PaddingValues(bottom = 132.dp)) {
+            4 -> LazyColumn(contentPadding = PaddingValues(bottom = 172.dp)) {
                 items(folders, key = { it.first }) { entry ->
                     MediaRow(
                         songId = entry.second.firstOrNull()?.id,
@@ -183,7 +183,7 @@ fun LibraryScreen(
                 }
             }
 
-            else -> LazyColumn(contentPadding = PaddingValues(bottom = 132.dp)) {
+            else -> LazyColumn(contentPadding = PaddingValues(bottom = 172.dp)) {
                 items(artists, key = { it.name }) { artist ->
                     MediaRow(
                         songId = artist.artSong?.id,

@@ -360,10 +360,9 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Ink)
-            .haze(hazeState),
+            .background(Ink),
     ) {
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().haze(hazeState)) {
             Box(Modifier.weight(1f)) {
                 when {
                     !hasPermission -> PermissionScreen {

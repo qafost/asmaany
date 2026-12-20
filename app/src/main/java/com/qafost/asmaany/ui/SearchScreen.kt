@@ -124,7 +124,7 @@ fun SearchScreen(
                 icon = Lucide.Search,
             )
 
-            else -> LazyColumn(contentPadding = PaddingValues(bottom = 132.dp)) {
+            else -> LazyColumn(contentPadding = PaddingValues(bottom = 172.dp)) {
                 if (matchedArtists.isNotEmpty()) {
                     item { SectionHeader("فنانين") }
                     item {

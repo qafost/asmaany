@@ -67,7 +67,7 @@ fun TarabBottomBar(selected: Int, onSelect: (Int) -> Unit, hazeState: dev.chrisb
                     Modifier
                 },
             )
-            .background(Card.copy(alpha = 0.30f))
+            .background(Card.copy(alpha = 0.62f))
             .border(
                 width = 1.dp,
                 color = if (LocalPalette.current.isDark) {
