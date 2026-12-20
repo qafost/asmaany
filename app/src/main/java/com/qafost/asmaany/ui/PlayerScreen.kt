@@ -13,6 +13,11 @@ import com.composables.icons.lucide.Shuffle
 import com.composables.icons.lucide.SkipBack
 import com.composables.icons.lucide.SkipForward
 import com.composables.icons.lucide.Timer
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -259,12 +264,18 @@ private fun CircleLayout(
             textAlign = TextAlign.Center,
         )
 
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.weight(0.5f))
+
+        if (state.isRadio) {
+            LiveNowCard(state = state)
+            Spacer(Modifier.height(14.dp))
+        }
 
         if (!state.isRadio) {
             SeekRow(state = state, onSeek = onSeek)
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(10.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
