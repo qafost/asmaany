@@ -116,9 +116,16 @@ shot() {
   echo "  صوّرت $name ($(stat -c%s "$OUT/$name.png") بايت)"
 }
 
+echo "--- إعادة مسح المكتبة قبل التصوير ---"
+adb shell am broadcast -a android.intent.action.MEDIA_MOUNTED -d file:///sdcard > /dev/null 2>&1 || true
+adb shell content call --uri content://media/external --method scan_volume --arg external_primary > /dev/null 2>&1 || true
+sleep 8
+
 echo "== 4/5 تصوير الشاشات =="
 adb shell am start -n "$PACKAGE/.MainActivity" > /dev/null
-sleep 8
+sleep 6
+adb shell am start -n "$PACKAGE/.MainActivity" --es screen reload > /dev/null
+sleep 6
 echo "--- صلاحيات التطبيق:"
 adb shell dumpsys package "$PACKAGE" 2>/dev/null | grep -A 12 "runtime permissions" | head -16 || true
 adb shell dumpsys package "$PACKAGE" 2>/dev/null | grep -iE "READ_MEDIA_AUDIO|READ_EXTERNAL_STORAGE" | head -6 || true

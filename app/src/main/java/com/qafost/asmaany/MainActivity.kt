@@ -290,6 +290,14 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
         playerOpen = true
     }
 
+    LaunchedEffect(screenRequest) {
+        if (screenRequest == "reload") {
+            songs = app.library.loadSongs()
+            OpenRequests.screen.value = null
+            return@LaunchedEffect
+        }
+    }
+
     LaunchedEffect(screenRequest, songs) {
         val target = screenRequest ?: return@LaunchedEffect
         if (songs.isEmpty() && target == "player") return@LaunchedEffect
