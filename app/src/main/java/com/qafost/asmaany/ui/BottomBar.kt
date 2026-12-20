@@ -73,8 +73,12 @@ fun TarabBottomBar(selected: Int, onSelect: (Int) -> Unit) {
     ) {
         tabs.forEachIndexed { index, item ->
             val active = index == selected
+            // في الوضع الداكن: المختار أبيض كامل والباقي أبيض باهت
+            val dark = LocalPalette.current.isDark
+            val activeTint = if (dark) Color.White else Accent
+            val idleTint = if (dark) Color.White.copy(alpha = 0.58f) else TextSecondary
             val tint by animateColorAsState(
-                if (active) Accent else TextSecondary,
+                if (active) activeTint else idleTint,
                 tween(200),
                 label = "tabTint",
             )
