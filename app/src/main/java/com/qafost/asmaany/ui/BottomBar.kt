@@ -53,8 +53,8 @@ fun TarabBottomBar(selected: Int, onSelect: (Int) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .padding(bottom = 12.dp)
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 16.dp)
             .clip(RoundedCornerShape(30.dp))
             .background(Card.copy(alpha = 0.62f))
             .border(
@@ -66,8 +66,8 @@ fun TarabBottomBar(selected: Int, onSelect: (Int) -> Unit) {
                 },
                 shape = RoundedCornerShape(30.dp),
             )
-            .padding(horizontal = 6.dp, vertical = 12.dp)
-            .height(72.dp),
+            .padding(horizontal = 6.dp, vertical = 14.dp)
+            .height(80.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
