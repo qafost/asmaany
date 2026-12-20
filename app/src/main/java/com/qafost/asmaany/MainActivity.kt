@@ -93,7 +93,13 @@ class MainActivity : ComponentActivity() {
                         .getOrDefault(ThemeMode.SYSTEM),
                 )
             }
-            AsmaanyTheme(mode = themeMode) {
+            val themeOverride by OpenRequests.theme.collectAsState()
+            val effectiveMode = when (themeOverride) {
+                "light" -> ThemeMode.LIGHT
+                "dark" -> ThemeMode.DARK
+                else -> themeMode
+            }
+            AsmaanyTheme(mode = effectiveMode) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     AsmaanyRoot(
                         themeMode = themeMode,
@@ -119,11 +125,13 @@ class MainActivity : ComponentActivity() {
             OpenRequests.openPlayer.value = true
         }
         intent.getStringExtra(EXTRA_SCREEN)?.let { OpenRequests.screen.value = it }
+        intent.getStringExtra(EXTRA_THEME)?.let { OpenRequests.theme.value = it }
     }
 
     companion object {
         const val EXTRA_OPEN_PLAYER = "open_player"
         const val EXTRA_SCREEN = "screen"
+        const val EXTRA_THEME = "theme"
     }
 }
 
@@ -133,6 +141,7 @@ private const val FAVORITES_ID = "favorites"
 object OpenRequests {
     val openPlayer = MutableStateFlow(false)
     val screen = MutableStateFlow<String?>(null)
+    val theme = MutableStateFlow<String?>(null)
 }
 
 private fun audioPermission(): String =
@@ -264,6 +273,16 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
             "search" -> tab = 2
             "radio" -> tab = 3
             "playlists" -> tab = 1
+            "settings" -> showSettings = true
+            "home" -> {
+                showSettings = false
+                playerOpen = false
+                albumDetail = null
+                artistDetail = null
+                folderDetail = null
+                playlistDetail = null
+                tab = 0
+            }
             "album" -> albumDetail = albums.firstOrNull()
             "artist" -> artistDetail = artists.firstOrNull()
         }
