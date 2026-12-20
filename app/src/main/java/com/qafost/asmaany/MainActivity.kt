@@ -63,7 +63,6 @@ import com.qafost.asmaany.ui.AsmaanyTheme
 import com.qafost.asmaany.ui.EmptyState
 import com.qafost.asmaany.ui.DriveModeScreen
 import com.qafost.asmaany.ui.DuplicatesScreen
-import dev.chrisbanes.haze.haze
 import com.qafost.asmaany.ui.HomeScreen
 import com.qafost.asmaany.ui.Ink
 import com.qafost.asmaany.ui.LibraryScreen
@@ -356,13 +355,12 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
         persistPlaylists(updated)
     }
 
-    val hazeState = remember { dev.chrisbanes.haze.HazeState() }
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Ink),
     ) {
-        Column(Modifier.fillMaxSize().haze(hazeState)) {
+        Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
                 when {
                     !hasPermission -> PermissionScreen {
@@ -589,7 +587,6 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
             TarabBottomBar(
                 selected = tab,
                 onSelect = { tab = it; albumDetail = null; artistDetail = null; playlistDetail = null },
-                hazeState = hazeState,
             )
         }
 

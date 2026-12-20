@@ -29,7 +29,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.chrisbanes.haze.hazeChild
 import com.composables.icons.lucide.House
 import com.composables.icons.lucide.Library
 import com.composables.icons.lucide.Lucide
@@ -50,23 +49,13 @@ private val tabs = listOf(
  * وكل عنصر واخد نفس العرض الثابت عشان الأيقونات متتحركش لما تبدّل تاب.
  */
 @Composable
-fun TarabBottomBar(selected: Int, onSelect: (Int) -> Unit, hazeState: dev.chrisbanes.haze.HazeState? = null) {
+fun TarabBottomBar(selected: Int, onSelect: (Int) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
             .padding(bottom = 12.dp)
             .clip(RoundedCornerShape(30.dp))
-            .then(
-                if (hazeState != null) {
-                    Modifier.hazeChild(
-                        state = hazeState,
-                        style = dev.chrisbanes.haze.HazeStyle(tint = null, blurRadius = 4.dp),
-                    )
-                } else {
-                    Modifier
-                },
-            )
             .background(Card.copy(alpha = 0.62f))
             .border(
                 width = 1.dp,
