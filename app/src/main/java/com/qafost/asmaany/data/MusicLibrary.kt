@@ -39,7 +39,9 @@ class MusicLibrary(context: Context) {
         // فبنقبل غير الصفر أو NULL، وبعدين بنفلتر المدة والمسار في الكود.
         // مفيش فلترة صارمة هنا: بعض الملفات بيجيلها IS_MUSIC أو DURATION = NULL
         // من ماسح الميديا. بنفلتر في الكود بعد ما نقرا كل صف.
-        val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0 OR ${MediaStore.Audio.Media.IS_MUSIC} IS NULL"
+        // بنقرا كل صفول الصوت وبعدين نفلتر في الكود — أضمن من أي شرط SQL
+        // لأن بعض الأجهزة بترجع IS_MUSIC/DURATION = NULL.
+        val selection: String? = null
         val songs = ArrayList<Song>(256)
 
         appContext.contentResolver.query(collection, projection, selection, null, null)?.use { cursor ->
@@ -83,6 +85,7 @@ class MusicLibrary(context: Context) {
                 )
             }
         }
+        android.util.Log.d("Asmaany", "library: rows=${songs.size}")
         return songs.sortedWith(compareBy({ it.displayTitle }, { it.displayArtist }))
     }
 
