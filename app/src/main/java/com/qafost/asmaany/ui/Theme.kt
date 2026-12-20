@@ -109,6 +109,7 @@ val AccentSoft: Color
 val SoftButton: Color
     @Composable get() = LocalPalette.current.softButton
 
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 val Arabic = FontFamily(
     Font(R.font.alexandria, weight = FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
     Font(R.font.alexandria, weight = FontWeight.Medium, variationSettings = FontVariation.Settings(FontVariation.weight(500))),
