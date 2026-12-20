@@ -19,7 +19,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,9 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.qafost.asmaany.data.Album
 import com.qafost.asmaany.data.Artist
 import com.qafost.asmaany.data.Song
@@ -46,151 +45,151 @@ fun HomeScreen(
     onPlaySong: (Song) -> Unit,
     onOpenAlbum: (Album) -> Unit,
     onOpenArtist: (Artist) -> Unit,
+    onOpenSearch: () -> Unit,
 ) {
     val hero = albums.firstOrNull()
-    val recent = songs.take(10)
+    val colors = rememberArtColors(hero?.artSong?.id, hero?.name.orEmpty())
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 24.dp),
-    ) {
-        item {
-            Column(Modifier.statusBarsPadding().padding(horizontal = 20.dp, vertical = 14.dp)) {
-                Text(
-                    text = greeting(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = TextTertiary,
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = "أسمعني",
-                    style = MaterialTheme.typography.displayLarge,
-                    fontWeight = FontWeight.Bold,
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = "${formatSongCount(songs.size)} على تليفونك",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
-
-        if (hero != null) {
-            item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                        .height(226.dp)
-                        .clip(RoundedCornerShape(26.dp))
-                        .clickable { onPlaySong(hero.songs.first()) },
-                ) {
-                    Artwork(
-                        songId = hero.artSong?.id,
-                        seed = hero.name,
-                        modifier = Modifier.fillMaxSize(),
-                        shape = RoundedCornerShape(26.dp),
-                        iconSize = 56.dp,
-                    )
-                    Box(
-                        Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(Color.Transparent, Ink.copy(alpha = 0.92f)),
-                                ),
-                            ),
-                    )
-                    Column(
-                        Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(18.dp),
-                    ) {
-                        Text(
-                            text = "شغّلها من هنا",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Accent,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = hero.name,
-                            style = MaterialTheme.typography.headlineMedium,
-                        )
-                        Text(
-                            text = hero.artist,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
-                    Box(
-                        Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(18.dp),
-                    ) {
-                        RoundIconButton(
-                            icon = Icons.Rounded.PlayArrow,
-                            contentDescription = "تشغيل",
-                            onClick = { onPlaySong(hero.songs.first()) },
-                            size = 54.dp,
-                            background = Accent,
-                            tint = Ink,
-                            iconSize = 28.dp,
-                        )
-                    }
-                }
-            }
-        }
-
-        if (albums.isNotEmpty()) {
-            item { SectionHeader("ألبومات", Modifier.padding(top = 18.dp)) }
-            item {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    items(albums, key = { it.id }) { album ->
-                        AlbumCard(album) { onOpenAlbum(album) }
-                    }
-                }
-            }
-        }
-
-        if (artists.isNotEmpty()) {
-            item { SectionHeader("فنانين", Modifier.padding(top = 18.dp)) }
-            item {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    items(artists, key = { it.name }) { artist ->
-                        ArtistBubble(artist) { onOpenArtist(artist) }
-                    }
-                }
-            }
-        }
-
-        item { SectionHeader("أحدث ما ضفت", Modifier.padding(top = 18.dp)) }
-        items(recent, key = { it.id }) { song ->
-            SongRow(
-                song = song,
-                isCurrent = nowPlaying.songId == song.id,
-                isPlaying = nowPlaying.isPlaying,
-                onClick = { onPlaySong(song) },
-            )
-        }
-
-        if (nowPlaying.hasItem) {
-            item { Spacer(Modifier.height(8.dp)) }
+    GradientBackdrop(primary = colors.first, secondary = colors.second) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 26.dp),
+        ) {
             item {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 22.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = greeting(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextSecondary,
+                        )
+                        Spacer(Modifier.height(3.dp))
+                        Text("أسمعني", style = MaterialTheme.typography.displayLarge)
+                    }
+                    CircleIconButton(
+                        icon = Icons.Rounded.Search,
+                        contentDescription = "بحث",
+                        onClick = onOpenSearch,
+                        size = 42.dp,
+                        background = Color.White.copy(alpha = 0.07f),
+                    )
+                }
+            }
+
+            if (hero != null) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 22.dp)
+                            .height(216.dp)
+                            .clip(RoundedCornerShape(26.dp))
+                            .clickable { hero.songs.firstOrNull()?.let(onPlaySong) },
+                    ) {
+                        Artwork(
+                            songId = hero.artSong?.id,
+                            seed = hero.name,
+                            modifier = Modifier.fillMaxSize(),
+                            shape = RoundedCornerShape(26.dp),
+                            iconSize = 52.dp,
+                            showIcon = false,
+                        )
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(Color.Transparent, Ink.copy(alpha = 0.85f)),
+                                    ),
+                                ),
+                        )
+                        Column(
+                            Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(18.dp),
+                        ) {
+                            Text(
+                                text = "كمّل من هنا",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Accent,
+                            )
+                            Spacer(Modifier.height(5.dp))
+                            Text(
+                                text = hero.name,
+                                style = MaterialTheme.typography.titleLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(text = hero.artist, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Box(Modifier.align(Alignment.BottomEnd).padding(18.dp)) {
+                            AccentPlayButton(
+                                isPlaying = nowPlaying.isPlaying,
+                                onClick = { hero.songs.firstOrNull()?.let(onPlaySong) },
+                                size = 54.dp,
+                                iconSize = 24.dp,
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (albums.isNotEmpty()) {
+                item { SectionHeader("ألبومات", Modifier.padding(top = 20.dp)) }
+                item {
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 22.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        items(albums, key = { it.id }) { album ->
+                            AlbumCard(album) { onOpenAlbum(album) }
+                        }
+                    }
+                }
+            }
+
+            if (artists.isNotEmpty()) {
+                item { SectionHeader("فنانين", Modifier.padding(top = 20.dp)) }
+                item {
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 22.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        items(artists, key = { it.name }) { artist ->
+                            ArtistBubble(artist) { onOpenArtist(artist) }
+                        }
+                    }
+                }
+            }
+
+            item { SectionHeader("أحدث ما ضفت", Modifier.padding(top = 20.dp)) }
+            items(songs.take(8), key = { it.id }) { song ->
+                SongMediaRow(
+                    song = song,
+                    nowPlaying = nowPlaying,
+                    onClick = { onPlaySong(song) },
+                    onPlay = { onPlaySong(song) },
+                )
+            }
+
+            item {
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(6.dp).clip(RoundedCornerShape(50)).background(Accent))
                     Spacer(Modifier.size(8.dp))
                     Text(
-                        text = "شغال دلوقتي: ${nowPlaying.title}",
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
-                        color = TextSecondary,
+                        text = "كل الأغاني من تليفونك · من غير نت",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextTertiary,
                     )
                 }
             }

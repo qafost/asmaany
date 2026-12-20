@@ -1,11 +1,15 @@
 package com.qafost.asmaany.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,19 +18,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,16 +43,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.qafost.asmaany.player.NowPlayingState
 
+/**
+ * شاشة التشغيل بنمطين من نفس اللغة البصرية:
+ * - دايري: الغلاف دايرة كبيرة في النص (المرجع الأول).
+ * - كارت: غلاف مربع + كارت مدوّر فيه التحكم (المرجع التاني).
+ * الضغط على الغلاف بينقل بينهم.
+ */
 @Composable
 fun PlayerScreen(
     state: NowPlayingState,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit,
     onClose: () -> Unit,
     onToggle: () -> Unit,
     onNext: () -> Unit,
@@ -54,20 +72,10 @@ fun PlayerScreen(
     onShuffle: () -> Unit,
     onRepeat: () -> Unit,
 ) {
-    var dragFraction by remember { mutableStateOf<Float?>(null) }
-    val progress = when {
-        dragFraction != null -> dragFraction!!
-        state.durationMs > 0L -> (state.positionMs.toFloat() / state.durationMs.toFloat()).coerceIn(0f, 1f)
-        else -> 0f
-    }
+    var cardLayout by remember { mutableStateOf(false) }
+    val colors = rememberArtColors(state.artworkSongId, state.title)
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(listOf(Color(0xFF16141B), Ink)),
-            ),
-    ) {
+    GradientBackdrop(primary = colors.first, secondary = colors.second) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -76,161 +84,363 @@ fun PlayerScreen(
                 .padding(horizontal = 22.dp),
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                RoundIconButton(
+                CircleIconButton(
                     icon = Icons.Rounded.KeyboardArrowDown,
                     contentDescription = "قفل المشغّل",
                     onClick = onClose,
-                    size = 40.dp,
-                    background = Color.White.copy(alpha = 0.06f),
-                    iconSize = 24.dp,
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
                     text = if (state.isRadio) "بث مباشر" else "بيتشغّل الآن",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (state.isRadio) Accent else TextTertiary,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                    color = TextSecondary,
                 )
                 Spacer(Modifier.weight(1f))
-                Spacer(Modifier.size(40.dp))
+                CircleIconButton(
+                    icon = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                    contentDescription = "المفضلة",
+                    onClick = onToggleFavorite,
+                    tint = if (isFavorite) Accent else TextPrimary,
+                )
             }
 
-            Spacer(Modifier.height(14.dp))
-
-            Artwork(
-                songId = state.artworkSongId,
-                seed = state.title,
-                modifier = Modifier.fillMaxWidth().height(340.dp),
-                shape = RoundedCornerShape(26.dp),
-                iconSize = 64.dp,
-            )
-
-            Spacer(Modifier.height(26.dp))
-
-            Text(
-                text = state.title,
-                style = MaterialTheme.typography.headlineMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Start,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = state.subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-
-            Spacer(Modifier.height(14.dp))
-
-            if (!state.isRadio) {
-                Slider(
-                    value = progress,
-                    onValueChange = { dragFraction = it },
-                    onValueChangeFinished = {
-                        val fraction = dragFraction
-                        if (fraction != null && state.durationMs > 0L) {
-                            onSeek((fraction * state.durationMs).toLong())
-                        }
-                        dragFraction = null
-                    },
-                    colors = SliderDefaults.colors(
-                        thumbColor = Accent,
-                        activeTrackColor = Accent,
-                        inactiveTrackColor = Color.White.copy(alpha = 0.14f),
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
+            if (cardLayout) {
+                CardLayout(
+                    state = state,
+                    onToggle = onToggle,
+                    onNext = onNext,
+                    onPrevious = onPrevious,
+                    onSeek = onSeek,
+                    onShuffle = onShuffle,
+                    onRepeat = onRepeat,
+                    onTapArt = { cardLayout = false },
                 )
-                Row(Modifier.fillMaxWidth()) {
-                    Text(
-                        text = formatDuration((progress * state.durationMs).toLong()),
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        text = formatDuration(state.durationMs),
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                }
             } else {
-                Spacer(Modifier.height(6.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(Modifier.size(7.dp).background(Accent, RoundedCornerShape(50)))
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = "شغال على الهوا من القاهرة",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Accent,
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(18.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                RoundIconButton(
-                    icon = Icons.Rounded.Shuffle,
-                    contentDescription = "عشوائي",
-                    onClick = onShuffle,
-                    size = 42.dp,
-                    background = Color.Transparent,
-                    tint = if (state.shuffle) Accent else TextSecondary,
-                    iconSize = 22.dp,
-                )
-                RoundIconButton(
-                    icon = Icons.Rounded.SkipPrevious,
-                    contentDescription = "السابق",
-                    onClick = onPrevious,
-                    size = 56.dp,
-                    background = Color.White.copy(alpha = 0.06f),
-                    iconSize = 28.dp,
-                )
-                Box(
-                    modifier = Modifier
-                        .size(76.dp)
-                        .background(Accent, RoundedCornerShape(50)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    RoundIconButton(
-                        icon = if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        contentDescription = if (state.isPlaying) "إيقاف مؤقت" else "تشغيل",
-                        onClick = onToggle,
-                        size = 76.dp,
-                        background = Color.Transparent,
-                        tint = Ink,
-                        iconSize = 36.dp,
-                    )
-                }
-                RoundIconButton(
-                    icon = Icons.Rounded.SkipNext,
-                    contentDescription = "التالي",
-                    onClick = onNext,
-                    size = 56.dp,
-                    background = Color.White.copy(alpha = 0.06f),
-                    iconSize = 28.dp,
-                )
-                RoundIconButton(
-                    icon = if (state.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
-                    contentDescription = "تكرار",
-                    onClick = onRepeat,
-                    size = 42.dp,
-                    background = Color.Transparent,
-                    tint = if (state.repeatMode != androidx.media3.common.Player.REPEAT_MODE_OFF) Accent else TextSecondary,
-                    iconSize = 22.dp,
+                CircleLayout(
+                    state = state,
+                    onToggle = onToggle,
+                    onNext = onNext,
+                    onPrevious = onPrevious,
+                    onSeek = onSeek,
+                    onShuffle = onShuffle,
+                    onTapArt = { cardLayout = true },
                 )
             }
         }
     }
 }
+
+@Composable
+private fun CircleLayout(
+    state: NowPlayingState,
+    onToggle: () -> Unit,
+    onNext: () -> Unit,
+    onPrevious: () -> Unit,
+    onSeek: (Long) -> Unit,
+    onShuffle: () -> Unit,
+    onTapArt: () -> Unit,
+) {
+    Column(Modifier.fillMaxSize()) {
+        Spacer(Modifier.height(18.dp))
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Artwork(
+                songId = state.artworkSongId,
+                seed = state.title,
+                modifier = Modifier
+                    .fillMaxWidth(0.92f)
+                    .aspectRatio(1f)
+                    .clickable(onClick = onTapArt),
+                shape = CircleShape,
+                iconSize = 60.dp,
+            )
+        }
+        Spacer(Modifier.height(28.dp))
+        Text(
+            text = state.title,
+            style = MaterialTheme.typography.headlineMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = state.subtitle,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = if (state.isRadio) "بث مباشر من القاهرة" else "من مكتبتك على تليفونك",
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
+            color = TextTertiary,
+            maxLines = 1,
+            modifier = Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
+        )
+
+        Spacer(Modifier.weight(1f))
+
+        if (!state.isRadio) {
+            SeekRow(state = state, onSeek = onSeek)
+        }
+        Spacer(Modifier.height(16.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            CircleIconButton(
+                icon = Icons.Rounded.Shuffle,
+                contentDescription = "عشوائي",
+                onClick = onShuffle,
+                size = 42.dp,
+                background = Color.Transparent,
+                tint = if (state.shuffle) Accent else TextSecondary,
+            )
+            CircleIconButton(
+                icon = Icons.Rounded.SkipPrevious,
+                contentDescription = "السابق",
+                onClick = onPrevious,
+                size = 52.dp,
+                background = Color.White.copy(alpha = 0.08f),
+                iconSize = 24.dp,
+            )
+            AccentPlayButton(isPlaying = state.isPlaying, onClick = onToggle, size = 68.dp, iconSize = 30.dp)
+            CircleIconButton(
+                icon = Icons.Rounded.SkipNext,
+                contentDescription = "التالي",
+                onClick = onNext,
+                size = 52.dp,
+                background = Color.White.copy(alpha = 0.08f),
+                iconSize = 24.dp,
+            )
+            CircleIconButton(
+                icon = Icons.Rounded.PlaylistPlay,
+                contentDescription = "القايمة",
+                onClick = {},
+                size = 42.dp,
+                background = Color.Transparent,
+                tint = TextSecondary,
+            )
+        }
+        Spacer(Modifier.height(26.dp))
+    }
+}
+
+@Composable
+private fun CardLayout(
+    state: NowPlayingState,
+    onToggle: () -> Unit,
+    onNext: () -> Unit,
+    onPrevious: () -> Unit,
+    onSeek: (Long) -> Unit,
+    onShuffle: () -> Unit,
+    onRepeat: () -> Unit,
+    onTapArt: () -> Unit,
+) {
+    Column(Modifier.fillMaxSize()) {
+        Spacer(Modifier.height(14.dp))
+        Artwork(
+            songId = state.artworkSongId,
+            seed = state.title,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .clickable(onClick = onTapArt),
+            shape = RoundedCornerShape(26.dp),
+            iconSize = 56.dp,
+        )
+        Spacer(Modifier.height(16.dp))
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(28.dp))
+                .background(Card)
+                .padding(horizontal = 18.dp, vertical = 18.dp),
+        ) {
+            Text(
+                text = state.title,
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = state.subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(14.dp))
+            if (!state.isRadio) {
+                SeekRow(state = state, onSeek = onSeek, compact = true)
+                Spacer(Modifier.height(10.dp))
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                CircleIconButton(
+                    icon = Icons.Rounded.Shuffle,
+                    contentDescription = "عشوائي",
+                    onClick = onShuffle,
+                    size = 40.dp,
+                    background = Color.Transparent,
+                    tint = if (state.shuffle) Accent else TextSecondary,
+                )
+                CircleIconButton(
+                    icon = Icons.Rounded.SkipPrevious,
+                    contentDescription = "السابق",
+                    onClick = onPrevious,
+                    size = 46.dp,
+                    background = Color.White.copy(alpha = 0.08f),
+                    iconSize = 22.dp,
+                )
+                Box(
+                    modifier = Modifier
+                        .width(104.dp)
+                        .height(52.dp)
+                        .clip(CircleShape)
+                        .background(Accent)
+                        .clickable(onClick = onToggle),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        contentDescription = "تشغيل",
+                        tint = Ink,
+                        modifier = Modifier.size(26.dp),
+                    )
+                }
+                CircleIconButton(
+                    icon = Icons.Rounded.SkipNext,
+                    contentDescription = "التالي",
+                    onClick = onNext,
+                    size = 46.dp,
+                    background = Color.White.copy(alpha = 0.08f),
+                    iconSize = 22.dp,
+                )
+                CircleIconButton(
+                    icon = if (state.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                    contentDescription = "تكرار",
+                    onClick = onRepeat,
+                    size = 40.dp,
+                    background = Color.Transparent,
+                    tint = if (state.repeatMode != androidx.media3.common.Player.REPEAT_MODE_OFF) Accent else TextSecondary,
+                )
+            }
+        }
+
+        Spacer(Modifier.weight(1f))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(CircleShape)
+                .background(Card)
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "الكلمات",
+                style = MaterialTheme.typography.titleMedium,
+                color = TextSecondary,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                imageVector = Icons.Rounded.PlaylistPlay,
+                contentDescription = null,
+                tint = TextTertiary,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        Spacer(Modifier.height(18.dp))
+    }
+}
+
+@Composable
+private fun SeekRow(state: NowPlayingState, onSeek: (Long) -> Unit, compact: Boolean = false) {
+    var dragFraction by remember { mutableFloatStateOf(-1f) }
+    val duration = state.durationMs.coerceAtLeast(1L)
+    val baseProgress = (state.positionMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
+    val progress = if (dragFraction >= 0f) dragFraction else baseProgress
+    val remaining = (duration - (progress * duration).toLong()).coerceAtLeast(0L)
+
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = formatDuration((progress * duration).toLong()),
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+            color = TextSecondary,
+        )
+        Spacer(Modifier.weight(1f))
+        Text(
+            text = "-${formatDuration(remaining)}",
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+            color = TextSecondary,
+        )
+    }
+    Spacer(Modifier.height(if (compact) 6.dp else 8.dp))
+    ThinSeekBar(
+        progress = progress,
+        onDrag = { fraction -> dragFraction = fraction },
+        onDragEnd = { fraction ->
+            onSeek((fraction * duration).toLong())
+            dragFraction = -1f
+        },
+    )
+}
+
+@Composable
+private fun ThinSeekBar(
+    progress: Float,
+    onDrag: (Float) -> Unit,
+    onDragEnd: (Float) -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(20.dp)
+            .pointerInput(Unit) {
+                detectHorizontalDragGestures(
+                    onDragEnd = { onDragEnd(lastFraction) },
+                ) { change, _ ->
+                    lastFraction = (change.position.x / size.width.toFloat()).coerceIn(0f, 1f)
+                    onDrag(lastFraction)
+                }
+            },
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val centerY = size.height / 2f
+            val trackHeight = 3.dp.toPx()
+            val dotRadius = 5.dp.toPx()
+            drawRoundRect(
+                color = Color.White.copy(alpha = 0.16f),
+                topLeft = Offset(0f, centerY - trackHeight / 2f),
+                size = androidx.compose.ui.geometry.Size(size.width, trackHeight),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(trackHeight),
+            )
+            val filled = size.width * progress.coerceIn(0f, 1f)
+            drawRoundRect(
+                color = Accent,
+                topLeft = Offset(0f, centerY - trackHeight / 2f),
+                size = androidx.compose.ui.geometry.Size(filled, trackHeight),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(trackHeight),
+            )
+            drawCircle(color = Accent, radius = dotRadius, center = Offset(filled, centerY))
+        }
+    }
+}
+
+private var lastFraction = 0f

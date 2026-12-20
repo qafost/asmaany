@@ -64,11 +64,9 @@ import com.qafost.asmaany.ui.Accent
 import com.qafost.asmaany.ui.AlbumDetailScreen
 import com.qafost.asmaany.ui.ArtistDetailScreen
 import com.qafost.asmaany.ui.AsmaanyTheme
-import com.qafost.asmaany.ui.BottomBarHeight
 import com.qafost.asmaany.ui.EmptyState
 import com.qafost.asmaany.ui.HomeScreen
 import com.qafost.asmaany.ui.Ink
-import com.qafost.asmaany.ui.InkTop
 import com.qafost.asmaany.ui.LibraryScreen
 import com.qafost.asmaany.ui.MiniPlayer
 import com.qafost.asmaany.ui.PlayerScreen
@@ -115,6 +113,8 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private const val FAVORITES_ID = "favorites"
+
 /** طلبات فتح شاشات جاية من برّه (زرار الإشعار، أو أمر تشغيل للاختبار). */
 object OpenRequests {
     val openPlayer = MutableStateFlow(false)
@@ -153,6 +153,9 @@ private fun AsmaanyRoot() {
     val screenRequest by OpenRequests.screen.collectAsState()
 
     val albums = remember(songs) { app.library.albumsOf(songs) }
+    val favoriteIds = playlists.firstOrNull { it.id == FAVORITES_ID }?.songIds.orEmpty()
+    val favoriteSongs = remember(songs, favoriteIds) { songs.filter { favoriteIds.contains(it.id) } }
+    val isCurrentFavorite = nowPlaying.songId?.let { favoriteIds.contains(it) } == true
     val artists = remember(songs) { app.library.artistsOf(songs) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -218,10 +221,22 @@ private fun AsmaanyRoot() {
         app.library.savePlaylists(updated)
     }
 
+    fun toggleFavorite() {
+        val songId = nowPlaying.songId ?: return
+        val existing = playlists.firstOrNull { it.id == FAVORITES_ID }
+        val updated = if (existing == null) {
+            playlists + Playlist(id = FAVORITES_ID, name = "المفضلة", songIds = listOf(songId))
+        } else {
+            val ids = if (existing.songIds.contains(songId)) existing.songIds - songId else existing.songIds + songId
+            playlists.map { if (it.id == FAVORITES_ID) existing.copy(songIds = ids) else it }
+        }
+        persistPlaylists(updated)
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(InkTop, Ink))),
+            .background(Ink),
     ) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
@@ -290,12 +305,14 @@ private fun AsmaanyRoot() {
                             onPlaySong = { song -> playFromList(songs, song) },
                             onOpenAlbum = { albumDetail = it },
                             onOpenArtist = { artistDetail = it },
+                            onOpenSearch = { tab = 2 },
                         )
 
                         1 -> LibraryScreen(
                             songs = songs,
                             albums = albums,
                             artists = artists,
+                            favorites = favoriteSongs,
                             nowPlaying = nowPlaying,
                             onPlaySong = { song -> playFromList(songs, song) },
                             onOpenAlbum = { albumDetail = it },
@@ -320,7 +337,7 @@ private fun AsmaanyRoot() {
                         )
 
                         else -> PlaylistsScreen(
-                            playlists = playlists,
+                            playlists = playlists.filter { it.id != FAVORITES_ID },
                             songs = songs,
                             nowPlaying = nowPlaying,
                             onCreate = { name ->
@@ -352,6 +369,8 @@ private fun AsmaanyRoot() {
         if (playerOpen) {
             PlayerScreen(
                 state = nowPlaying,
+                isFavorite = isCurrentFavorite,
+                onToggleFavorite = { toggleFavorite() },
                 onClose = { playerOpen = false },
                 onToggle = { PlayerHub.togglePlayPause() },
                 onNext = { PlayerHub.next() },

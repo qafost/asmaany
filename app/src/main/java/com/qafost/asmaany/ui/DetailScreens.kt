@@ -3,7 +3,6 @@ package com.qafost.asmaany.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,6 +16,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.qafost.asmaany.data.Album
@@ -47,28 +48,27 @@ fun DetailHeader(
 ) {
     Column(Modifier.fillMaxWidth().statusBarsPadding()) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RoundIconButton(
+            CircleIconButton(
                 icon = Icons.AutoMirrored.Rounded.ArrowBack,
                 contentDescription = "رجوع",
                 onClick = onBack,
                 size = 40.dp,
-                background = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.06f),
-                iconSize = 20.dp,
+                background = Color.White.copy(alpha = 0.07f),
             )
         }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Artwork(
                 songId = songId,
                 seed = seed,
-                modifier = Modifier.size(112.dp),
-                shape = if (roundArt) RoundedCornerShape(56.dp) else RoundedCornerShape(20.dp),
-                iconSize = 30.dp,
+                modifier = Modifier.size(116.dp),
+                shape = if (roundArt) CircleShape else RoundedCornerShape(22.dp),
+                iconSize = 28.dp,
             )
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
@@ -80,25 +80,18 @@ fun DetailHeader(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(text = subtitle, style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(14.dp))
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(50))
+                        .clip(CircleShape)
+                        .background(Accent)
                         .clickable(onClick = onPlayAll)
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
+                        .padding(horizontal = 18.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(Accent),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Ink, modifier = Modifier.size(22.dp))
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Text("شغّل الكل", style = MaterialTheme.typography.titleMedium, color = Accent)
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Ink, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("شغّل الكل", style = MaterialTheme.typography.titleMedium, color = Ink)
                 }
             }
         }
@@ -122,13 +115,13 @@ fun AlbumDetailScreen(
             onBack = onBack,
             onPlayAll = onPlayAll,
         )
-        LazyColumn(contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp)) {
+        LazyColumn(contentPadding = PaddingValues(top = 10.dp, bottom = 24.dp)) {
             items(album.songs, key = { it.id }) { song ->
-                SongRow(
+                SongMediaRow(
                     song = song,
-                    isCurrent = nowPlaying.songId == song.id,
-                    isPlaying = nowPlaying.isPlaying,
+                    nowPlaying = nowPlaying,
                     onClick = { onPlaySong(song) },
+                    onPlay = { onPlaySong(song) },
                 )
             }
         }
@@ -153,13 +146,13 @@ fun ArtistDetailScreen(
             onPlayAll = onPlayAll,
             roundArt = true,
         )
-        LazyColumn(contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp)) {
+        LazyColumn(contentPadding = PaddingValues(top = 10.dp, bottom = 24.dp)) {
             items(artist.songs, key = { it.id }) { song ->
-                SongRow(
+                SongMediaRow(
                     song = song,
-                    isCurrent = nowPlaying.songId == song.id,
-                    isPlaying = nowPlaying.isPlaying,
+                    nowPlaying = nowPlaying,
                     onClick = { onPlaySong(song) },
+                    onPlay = { onPlaySong(song) },
                 )
             }
         }
@@ -191,7 +184,7 @@ fun SongPickerDialog(
                             songId = song.id,
                             seed = song.displayAlbum,
                             modifier = Modifier.size(42.dp),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(10.dp),
                             iconSize = 14.dp,
                         )
                         Spacer(Modifier.width(12.dp))
