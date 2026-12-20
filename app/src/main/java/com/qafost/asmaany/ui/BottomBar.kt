@@ -59,7 +59,11 @@ fun TarabBottomBar(selected: Int, onSelect: (Int) -> Unit, hazeState: dev.chrisb
             .clip(RoundedCornerShape(30.dp))
             .then(
                 if (hazeState != null) {
-                    Modifier.hazeChild(hazeState, RoundedCornerShape(30.dp))
+                    Modifier.hazeChild(
+                        state = hazeState,
+                        style = dev.chrisbanes.haze.HazeStyle(blurRadius = 4.dp),
+                        shape = RoundedCornerShape(30.dp),
+                    )
                 } else {
                     Modifier
                 },
