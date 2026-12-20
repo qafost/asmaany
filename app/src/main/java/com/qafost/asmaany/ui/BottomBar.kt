@@ -71,7 +71,7 @@ fun TarabBottomBar(
             .padding(horizontal = 20.dp)
             .padding(bottom = 16.dp)
             .clip(RoundedCornerShape(30.dp))
-            .background(Card.copy(alpha = 0.62f))
+            .background(Card.copy(alpha = 0.93f))
             .border(
                 width = 1.dp,
                 color = if (LocalPalette.current.isDark) {
