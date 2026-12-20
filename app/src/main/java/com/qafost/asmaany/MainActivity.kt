@@ -67,15 +67,15 @@ import com.qafost.asmaany.ui.DriveModeScreen
 import com.qafost.asmaany.ui.DuplicatesScreen
 import com.qafost.asmaany.ui.design.EditorialHome
 import com.qafost.asmaany.ui.Ink
-import com.qafost.asmaany.ui.LibraryScreen
+import com.qafost.asmaany.ui.design.EditorialLibrary
 import com.qafost.asmaany.ui.FolderDetailScreen
 import com.qafost.asmaany.ui.MetadataFixScreen
 import com.qafost.asmaany.ui.design.EdMiniPlayer
 import com.qafost.asmaany.ui.design.EditorialPlayer
 import com.qafost.asmaany.ui.PlaylistDetailScreen
 import com.qafost.asmaany.ui.PlaylistsScreen
-import com.qafost.asmaany.ui.RadioScreen
-import com.qafost.asmaany.ui.SearchScreen
+import com.qafost.asmaany.ui.design.EditorialRadio
+import com.qafost.asmaany.ui.design.EditorialSearch
 import com.qafost.asmaany.ui.StatsScreen
 import com.qafost.asmaany.ui.SettingsScreen
 import com.qafost.asmaany.ui.ThemeMode
@@ -518,7 +518,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                             onOpenSettings = { showSettings = true },
                         )
 
-                        1 -> LibraryScreen(
+                        1 -> EditorialLibrary(
                             songs = songs,
                             albums = albums,
                             artists = artists,
@@ -551,7 +551,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                             },
                         )
 
-                        2 -> SearchScreen(
+                        2 -> EditorialSearch(
                             songs = songs,
                             albums = albums,
                             artists = artists,
@@ -561,7 +561,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                             onOpenArtist = { artistDetail = it },
                         )
 
-                        3 -> RadioScreen(
+                        3 -> EditorialRadio(
                             stations = RadioStations.all,
                             nowPlaying = nowPlaying,
                             onPlayStation = { PlayerHub.playRadio(it) },
