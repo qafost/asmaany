@@ -188,8 +188,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
     var showDuplicates by remember { mutableStateOf(false) }
     val deleteLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult(),
-    ) { refreshTick++ }
-    var refreshTick by remember { mutableStateOf(0) }
+    ) { }
     val sharedUri by OpenRequests.sharedUri.collectAsState()
     var voiceHint by remember { mutableStateOf<String?>(null) }
     val voiceController = remember { VoiceController(context) }
