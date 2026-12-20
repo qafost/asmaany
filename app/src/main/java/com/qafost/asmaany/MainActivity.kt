@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.qafost.asmaany.data.Album
 import com.qafost.asmaany.data.Artist
+import com.qafost.asmaany.data.findDuplicates
 import com.qafost.asmaany.data.ListenStats
 import com.qafost.asmaany.data.Playlist
 import com.qafost.asmaany.data.RadioStations
@@ -60,6 +61,7 @@ import com.qafost.asmaany.ui.AlbumDetailScreen
 import com.qafost.asmaany.ui.ArtistDetailScreen
 import com.qafost.asmaany.ui.AsmaanyTheme
 import com.qafost.asmaany.ui.EmptyState
+import com.qafost.asmaany.ui.DuplicatesScreen
 import com.qafost.asmaany.ui.HomeScreen
 import com.qafost.asmaany.ui.Ink
 import com.qafost.asmaany.ui.LibraryScreen
@@ -183,6 +185,11 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
     var showMetadataFixer by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var showStats by remember { mutableStateOf(false) }
+    var showDuplicates by remember { mutableStateOf(false) }
+    val deleteLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult(),
+    ) { refreshTick++ }
+    var refreshTick by remember { mutableStateOf(0) }
     val sharedUri by OpenRequests.sharedUri.collectAsState()
     var voiceHint by remember { mutableStateOf<String?>(null) }
     val voiceController = remember { VoiceController(context) }
@@ -354,6 +361,27 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                         CircularProgressIndicator(color = Accent, strokeWidth = 2.dp)
                     }
 
+                    showDuplicates -> DuplicatesScreen(
+                        groups = findDuplicates(songs),
+                        onDelete = { duplicates ->
+                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                                runCatching {
+                                    val uris = duplicates.map { android.net.Uri.parse(it.uri) }
+                                    val request = android.provider.MediaStore.createDeleteRequest(
+                                        context.contentResolver,
+                                        uris,
+                                    )
+                                    deleteLauncher.launch(
+                                        androidx.activity.result.IntentSenderRequest.Builder(
+                                            request.intentSender,
+                                        ).build(),
+                                    )
+                                }
+                            }
+                        },
+                        onBack = { showDuplicates = false },
+                    )
+
                     showStats -> StatsScreen(
                         stats = ListenStats(context),
                         onBack = { showStats = false },
@@ -364,6 +392,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                         onThemeMode = onThemeMode,
                         onOpenMetadataFix = { showSettings = false; showMetadataFixer = true },
                         onOpenStats = { showSettings = false; showStats = true },
+                        onOpenDuplicates = { showSettings = false; showDuplicates = true },
                         onBack = { showSettings = false },
                     )
 
