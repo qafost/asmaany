@@ -23,12 +23,12 @@ object AudioFx {
         release()
         sessionId = id
         try {
-            equalizer = Equalizer(0, id).apply { this.enabled = enabled.value }
+            equalizer = Equalizer(0, id).apply { this.enabled = AudioFx.enabled.value }
         } catch (_: Exception) {
             equalizer = null
         }
         try {
-            bassBoost = BassBoost(0, id).apply { this.enabled = enabled.value }
+            bassBoost = BassBoost(0, id).apply { this.enabled = AudioFx.enabled.value }
         } catch (_: Exception) {
             bassBoost = null
         }
@@ -62,13 +62,15 @@ object AudioFx {
 
     private fun apply() {
         try {
-            equalizer?.enabled = enabled.value
+            equalizer?.enabled = AudioFx.enabled.value
         } catch (_: Exception) {
         }
         try {
             bassBoost?.apply {
-                this.enabled = enabled.value && bassStrength.value > 0
-                if (bassStrength.value > 0) setStrength(bassStrength.value.toShort())
+                this.enabled = AudioFx.enabled.value && AudioFx.bassStrength.value > 0
+                if (AudioFx.bassStrength.value > 0) {
+                    setStrength(AudioFx.bassStrength.value.toShort())
+                }
             }
         } catch (_: Exception) {
         }

@@ -13,15 +13,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.qafost.asmaany.player.AudioFx
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.Lucide
@@ -38,6 +46,8 @@ fun SettingsScreen(
     onOpenStats: () -> Unit,
     onBack: () -> Unit,
 ) {
+    var audioFxOn by remember { mutableStateOf(AudioFx.enabled.value) }
+    var bassLevel by remember { mutableStateOf(AudioFx.bassStrength.value) }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
@@ -72,6 +82,41 @@ fun SettingsScreen(
             }
             ThemeOption("ليلي", Lucide.Moon, themeMode == ThemeMode.DARK, Modifier.weight(1f)) {
                 onThemeMode(ThemeMode.DARK)
+            }
+        }
+
+        Spacer(Modifier.height(26.dp))
+        Text(
+            "الصوت",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp),
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 22.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(Card)
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("معادل صوتي وتقوية الباس", style = MaterialTheme.typography.titleMedium)
+                    Text("بيغيّر صوت السماعة والهيدفون", style = MaterialTheme.typography.labelSmall)
+                }
+                Switch(
+                    checked = audioFxOn,
+                    onCheckedChange = { audioFxOn = it; AudioFx.setEnabled(it) },
+                )
+            }
+            if (audioFxOn) {
+                Spacer(Modifier.height(10.dp))
+                Text("قوة الباس", style = MaterialTheme.typography.labelSmall)
+                Slider(
+                    value = bassLevel.toFloat(),
+                    onValueChange = { bassLevel = it.toInt(); AudioFx.setBass(bassLevel) },
+                    valueRange = 0f..1000f,
+                )
             }
         }
 
