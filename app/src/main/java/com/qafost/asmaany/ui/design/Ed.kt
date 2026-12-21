@@ -56,10 +56,10 @@ data class EdColors(
 
 /** ليلي: أسود عميق + كريمي. النحاسي #C9A227 = 8.18:1 على الأسود. */
 val EdDark = EdColors(
-    bg = Color(0xFF000000),
-    bgTop = Color(0xFF000000),
-    bgMid = Color(0xFF02030A),
-    bgBottom = Color(0xFF05070F),
+    bg = Color(0xFF0A0A0B),
+    bgTop = Color(0xFF0C0B0A),
+    bgMid = Color(0xFF0A0A0B),
+    bgBottom = Color(0xFF08080A),
     ink = Color(0xFFF5F3EE),
     inkDim = Color(0x73F5F3EE),
     inkFaint = Color(0x59F5F3EE),
@@ -81,10 +81,10 @@ val EdDark = EdColors(
 
 /** نهاري: عاجي + حبر. النحاسي للنص #8A6410 = 5.14:1 على العاجي. */
 val EdLight = EdColors(
-    bg = Color(0xFFF1F5FF),
-    bgTop = Color(0xFFF4F7FF),
-    bgMid = Color(0xFFF1F5FF),
-    bgBottom = Color(0xFFEDF2FF),
+    bg = Color(0xFFFBFAF7),
+    bgTop = Color(0xFFFBFAF7),
+    bgMid = Color(0xFFFBFAF7),
+    bgBottom = Color(0xFFF7F5F0),
     ink = Color(0xFF141414),
     inkDim = Color(0x8A141414),
     inkFaint = Color(0x66141414),
