@@ -149,65 +149,35 @@ fun PlaylistDetailScreen(
         playlist.songIds.mapNotNull { id -> songs.firstOrNull { it.id == id } }
     }
 
-    Column(Modifier.fillMaxSize()) {
-        DetailHeader(
-            title = playlist.name,
-            subtitle = formatSongCount(playlistSongs.size),
-            songId = playlistSongs.firstOrNull()?.id,
-            seed = playlist.name,
-            onBack = onBack,
-            onPlayAll = onPlayAll,
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("أغاني القايمة", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            CircleIconButton(
-                icon = Lucide.Plus,
-                contentDescription = "أضف أغاني",
+    com.qafost.asmaany.ui.design.EdCollectionPage(
+        title = playlist.name,
+        subtitle = formatSongCount(playlistSongs.size),
+        artSongId = playlistSongs.firstOrNull()?.id,
+        seed = playlist.name,
+        songs = playlistSongs,
+        nowPlaying = nowPlaying,
+        onBack = onBack,
+        onPlayAll = onPlayAll,
+        onPlaySong = onPlaySong,
+        emptyTitle = "القايمة فاضية",
+        emptyHint = "دوس + فوق واختار من مكتبتك.",
+        trailing = {
+            com.qafost.asmaany.ui.design.EdIcon(
+                com.qafost.asmaany.ui.design.EdIcons.Plus,
+                "أضف أغاني",
+                tint = com.qafost.asmaany.ui.design.LocalEd.current.copperInk,
+                size = 22.dp,
                 onClick = onAddSongs,
-                size = 38.dp,
-                background = SoftButton,
-                tint = Accent,
-                iconSize = 18.dp,
             )
-        }
-
-        if (playlistSongs.isEmpty()) {
-            EmptyState(
-                title = "القايمة فاضية",
-                subtitle = "دوس + واختار من مكتبتك.",
-                icon = Lucide.ListMusic,
-                actionLabel = "أضف أغاني",
-                onAction = onAddSongs,
+        },
+        rowAction = { song ->
+            com.qafost.asmaany.ui.design.EdIcon(
+                com.qafost.asmaany.ui.design.EdIcons.Trash,
+                "شيل من القايمة",
+                tint = com.qafost.asmaany.ui.design.LocalEd.current.inkFaint,
+                size = 17.dp,
+                onClick = { onRemoveSong(song) },
             )
-        } else {
-            LazyColumn(contentPadding = PaddingValues(bottom = 172.dp)) {
-                items(playlistSongs, key = { it.id }) { song ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f)) {
-                            SongMediaRow(
-                                song = song,
-                                nowPlaying = nowPlaying,
-                                onClick = { onPlaySong(song) },
-                                onPlay = { onPlaySong(song) },
-                            )
-                        }
-                        CircleIconButton(
-                            icon = Lucide.Trash2,
-                            contentDescription = "شيل من القايمة",
-                            onClick = { onRemoveSong(song) },
-                            size = 32.dp,
-                            background = Color.Transparent,
-                            tint = TextTertiary,
-                            iconSize = 16.dp,
-                        )
-                        Spacer(Modifier.padding(end = 14.dp))
-                    }
-                }
-            }
-        }
-    }
+        },
+    )
 }

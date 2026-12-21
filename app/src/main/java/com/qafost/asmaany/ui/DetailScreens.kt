@@ -37,68 +37,6 @@ import com.qafost.asmaany.data.Song
 import com.qafost.asmaany.player.NowPlayingState
 
 @Composable
-fun DetailHeader(
-    title: String,
-    subtitle: String,
-    songId: Long?,
-    seed: String,
-    onBack: () -> Unit,
-    onPlayAll: () -> Unit,
-    roundArt: Boolean = false,
-) {
-    Column(Modifier.fillMaxWidth().statusBarsPadding()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            CircleIconButton(
-                icon = Lucide.ArrowLeft,
-                contentDescription = "رجوع",
-                onClick = onBack,
-                size = 40.dp,
-                background = SoftButton,
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Artwork(
-                songId = songId,
-                seed = seed,
-                modifier = Modifier.size(116.dp),
-                shape = if (roundArt) CircleShape else RoundedCornerShape(22.dp),
-                iconSize = 28.dp,
-            )
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(text = subtitle, style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(14.dp))
-                Row(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(Accent)
-                        .clickable(onClick = onPlayAll)
-                        .padding(horizontal = 18.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Lucide.Play, contentDescription = null, tint = Ink, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("شغّل الكل", style = MaterialTheme.typography.titleMedium, color = Ink)
-                }
-            }
-        }
-    }
-}
-
-@Composable
 fun AlbumDetailScreen(
     album: Album,
     nowPlaying: NowPlayingState,
@@ -106,26 +44,19 @@ fun AlbumDetailScreen(
     onPlayAll: () -> Unit,
     onPlaySong: (Song) -> Unit,
 ) {
-    Column(Modifier.fillMaxSize()) {
-        DetailHeader(
-            title = album.name,
-            subtitle = "${album.artist} · ${formatSongCount(album.songs.size)}",
-            songId = album.artSong?.id,
-            seed = album.name,
-            onBack = onBack,
-            onPlayAll = onPlayAll,
-        )
-        LazyColumn(contentPadding = PaddingValues(top = 10.dp, bottom = 24.dp)) {
-            items(album.songs, key = { it.id }) { song ->
-                SongMediaRow(
-                    song = song,
-                    nowPlaying = nowPlaying,
-                    onClick = { onPlaySong(song) },
-                    onPlay = { onPlaySong(song) },
-                )
-            }
-        }
-    }
+    com.qafost.asmaany.ui.design.EdCollectionPage(
+        title = album.name,
+        subtitle = "${album.artist} · ${formatSongCount(album.songs.size)}",
+        artSongId = album.artSong?.id,
+        seed = album.name,
+        songs = album.songs,
+        nowPlaying = nowPlaying,
+        onBack = onBack,
+        onPlayAll = onPlayAll,
+        onPlaySong = onPlaySong,
+        emptyTitle = "الألبوم فاضي",
+        emptyHint = "مفيش أغاني متعرّفة في الألبوم ده.",
+    )
 }
 
 @Composable
@@ -136,27 +67,20 @@ fun ArtistDetailScreen(
     onPlayAll: () -> Unit,
     onPlaySong: (Song) -> Unit,
 ) {
-    Column(Modifier.fillMaxSize()) {
-        DetailHeader(
-            title = artist.name,
-            subtitle = formatSongCount(artist.songs.size),
-            songId = artist.artSong?.id,
-            seed = artist.name,
-            onBack = onBack,
-            onPlayAll = onPlayAll,
-            roundArt = true,
-        )
-        LazyColumn(contentPadding = PaddingValues(top = 10.dp, bottom = 24.dp)) {
-            items(artist.songs, key = { it.id }) { song ->
-                SongMediaRow(
-                    song = song,
-                    nowPlaying = nowPlaying,
-                    onClick = { onPlaySong(song) },
-                    onPlay = { onPlaySong(song) },
-                )
-            }
-        }
-    }
+    com.qafost.asmaany.ui.design.EdCollectionPage(
+        title = artist.name,
+        subtitle = formatSongCount(artist.songs.size),
+        artSongId = artist.artSong?.id,
+        seed = artist.name,
+        songs = artist.songs,
+        nowPlaying = nowPlaying,
+        onBack = onBack,
+        onPlayAll = onPlayAll,
+        onPlaySong = onPlaySong,
+        roundArt = true,
+        emptyTitle = "مفيش أغاني للفنان ده",
+        emptyHint = "الفنان ده ملوش أغاني متعرّفة على تليفونك.",
+    )
 }
 
 @Composable
@@ -223,24 +147,17 @@ fun FolderDetailScreen(
     onPlayAll: () -> Unit,
     onPlaySong: (Song) -> Unit,
 ) {
-    Column(Modifier.fillMaxSize()) {
-        DetailHeader(
-            title = folderName,
-            subtitle = formatSongCount(songs.size),
-            songId = songs.firstOrNull()?.id,
-            seed = folderName,
-            onBack = onBack,
-            onPlayAll = onPlayAll,
-        )
-        LazyColumn(contentPadding = PaddingValues(top = 10.dp, bottom = 24.dp)) {
-            items(songs, key = { it.id }) { song ->
-                SongMediaRow(
-                    song = song,
-                    nowPlaying = nowPlaying,
-                    onClick = { onPlaySong(song) },
-                    onPlay = { onPlaySong(song) },
-                )
-            }
-        }
-    }
+    com.qafost.asmaany.ui.design.EdCollectionPage(
+        title = folderName,
+        subtitle = formatSongCount(songs.size),
+        artSongId = songs.firstOrNull()?.id,
+        seed = folderName,
+        songs = songs,
+        nowPlaying = nowPlaying,
+        onBack = onBack,
+        onPlayAll = onPlayAll,
+        onPlaySong = onPlaySong,
+        emptyTitle = "الفولدر فاضي",
+        emptyHint = "مفيش أغاني في الفولدر ده.",
+    )
 }
