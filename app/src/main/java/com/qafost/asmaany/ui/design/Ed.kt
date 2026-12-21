@@ -47,6 +47,10 @@ data class EdColors(
     val track: Color,
     val pill: Color,
     val pillBorder: Color,
+    /** طبقة فوق البلور (أبيض ٨٪ في الليل). */
+    val pillTint: Color,
+    /** لو البلور مش متاح: خلفية معتّمة صلبة — المحتوى ما يبانش من وراها. */
+    val pillSolid: Color,
     val isDark: Boolean,
 )
 
@@ -70,6 +74,8 @@ val EdDark = EdColors(
     track = Color(0x1FFFFFFF),
     pill = Color(0x14FFFFFF),
     pillBorder = Color(0x24FFFFFF),
+    pillTint = Color(0x14FFFFFF),
+    pillSolid = Color(0xF2000000),
     isDark = true,
 )
 
@@ -93,6 +99,8 @@ val EdLight = EdColors(
     track = Color(0x1A000000),
     pill = Color(0xF2FFFFFF),
     pillBorder = Color(0x14000000),
+    pillTint = Color(0x0A000000),
+    pillSolid = Color(0xF7FFFFFF),
     isDark = false,
 )
 
@@ -106,9 +114,9 @@ object EdSpace {
     /** بين عنوان القسم ومحتواه. */
     val item = 12.dp
     val tight = 10.dp
-    val pillHeight = 80.dp
-    val pillSide = 20.dp
-    val pillBottom = 16.dp
+    val pillHeight = 66.dp
+    val pillSide = 16.dp
+    val pillBottom = 12.dp
 }
 
 /**

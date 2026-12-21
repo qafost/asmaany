@@ -1,5 +1,10 @@
 package com.qafost.asmaany.ui.design
 
+import androidx.compose.foundation.Image
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -376,49 +381,70 @@ fun EdPillBar(
     selected: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    backdrop: ImageBitmap? = null,
 ) {
     val ed = LocalEd.current
+    val canBlur = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
     Box(
         modifier
             .fillMaxWidth()
             .padding(horizontal = EdSpace.pillSide, vertical = EdSpace.pillBottom),
     ) {
-        Row(
+        Box(
             Modifier
                 .fillMaxWidth()
                 .height(EdSpace.pillHeight)
-                .clip(RoundedCornerShape(30.dp))
-                .background(ed.pill)
-                .border(1.dp, ed.pillBorder, RoundedCornerShape(30.dp))
-                .padding(horizontal = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .clip(RoundedCornerShape(24.dp)),
         ) {
-            edTabs.forEachIndexed { i, tab ->
-                val active = i == selected
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clickable { onSelect(i) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            imageVector = tab.icon,
-                            contentDescription = tab.label,
-                            tint = if (active) ed.copperInk else ed.inkFaint,
-                            modifier = Modifier.size(22.dp),
-                        )
-                        Text(
-                            text = tab.label,
-                            style = EdType.caps.copy(
-                                fontSize = 9.sp,
-                                letterSpacing = 0.sp,
-                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                            ),
-                            color = if (active) ed.blue else ed.inkDim,
-                            modifier = Modifier.padding(top = 3.dp),
-                        )
+            if (backdrop != null && canBlur) {
+                Image(
+                    bitmap = backdrop,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    alignment = Alignment.BottomCenter,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .blur(24.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded),
+                )
+                Box(Modifier.fillMaxSize().background(ed.pillTint))
+            } else {
+                Box(Modifier.fillMaxSize().background(ed.pillSolid))
+            }
+
+            Row(
+                Modifier
+                    .fillMaxSize()
+                    .border(1.dp, ed.pillBorder, RoundedCornerShape(24.dp))
+                    .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                edTabs.forEachIndexed { i, tab ->
+                    val active = i == selected
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clickable { onSelect(i) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(
+                                imageVector = tab.icon,
+                                contentDescription = tab.label,
+                                tint = if (active) ed.blue else ed.inkFaint,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Text(
+                                text = tab.label,
+                                style = EdType.caps.copy(
+                                    fontSize = 9.sp,
+                                    letterSpacing = 0.sp,
+                                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                ),
+                                color = if (active) ed.blue else ed.inkDim,
+                                modifier = Modifier.padding(top = 2.dp),
+                            )
+                        }
                     }
                 }
             }

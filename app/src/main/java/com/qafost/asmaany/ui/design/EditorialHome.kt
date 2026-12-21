@@ -203,7 +203,7 @@ private fun NowPlayingHero(state: NowPlayingState) {
                 text = state.title,
                 style = EdType.h2,
                 color = ed.ink,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 9.dp),
             )
@@ -220,12 +220,8 @@ private fun NowPlayingHero(state: NowPlayingState) {
             if (state.durationMs > 0) {
                 EdProgress(progress, Modifier.padding(top = 12.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(
-                        "-" + formatDuration(state.durationMs - state.positionMs),
-                        style = EdType.time,
-                        color = ed.inkFaint,
-                    )
                     Text(formatDuration(state.durationMs), style = EdType.time, color = ed.inkFaint)
+                    Text(formatDuration(state.positionMs), style = EdType.time, color = ed.inkFaint)
                 }
             }
         }
