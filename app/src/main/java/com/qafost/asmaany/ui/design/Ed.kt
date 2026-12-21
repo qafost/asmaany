@@ -72,10 +72,10 @@ val EdDark = EdColors(
     rule = Color(0x12FFFFFF),
     ruleStrong = Color(0x24FFFFFF),
     track = Color(0x1FFFFFFF),
-    pill = Color(0x14FFFFFF),
-    pillBorder = Color(0x24FFFFFF),
-    pillTint = Color(0x14FFFFFF),
-    pillSolid = Color(0xF2000000),
+    pill = Color(0xD90B1730),
+    pillBorder = Color(0x1FFFFFFF),
+    pillTint = Color(0xD90B1730),
+    pillSolid = Color(0xF20B1730),
     isDark = true,
 )
 
@@ -97,10 +97,10 @@ val EdLight = EdColors(
     rule = Color(0x14000000),
     ruleStrong = Color(0x1F000000),
     track = Color(0x1A000000),
-    pill = Color(0xF2FFFFFF),
-    pillBorder = Color(0x14000000),
-    pillTint = Color(0x8CFFFFFF),
-    pillSolid = Color(0xF7FFFFFF),
+    pill = Color(0xE8F8FAFF),
+    pillBorder = Color(0x1A0F1C33),
+    pillTint = Color(0xE8F8FAFF),
+    pillSolid = Color(0xF7F8FAFF),
     isDark = false,
 )
 
