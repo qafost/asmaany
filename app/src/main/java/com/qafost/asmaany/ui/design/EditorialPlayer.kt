@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,6 +44,8 @@ fun EditorialPlayer(
     song: Song?,
     isFavorite: Boolean,
     onSleepTimer: (Int?) -> Unit,
+    onOpenSleepTimer: () -> Unit,
+    onOpenLyrics: () -> Unit,
     onVoice: () -> Unit,
     voiceHint: String?,
     onToggleFavorite: () -> Unit,
@@ -58,8 +59,7 @@ fun EditorialPlayer(
 ) {
     val ed = LocalEd.current
     val artColors = rememberArtColors(state.artworkSongId, state.title)
-    var showTimer by remember { mutableStateOf(false) }
-    var lyricsOpen by remember { mutableStateOf(false) }
+
     val progress = if (state.durationMs > 0) {
         (state.positionMs.toFloat() / state.durationMs.toFloat()).coerceIn(0f, 1f)
     } else {
@@ -85,9 +85,9 @@ fun EditorialPlayer(
                 EdIcon(
                     icon = EdIcons.Lyrics,
                     contentDescription = "الكلمات",
-                    tint = if (lyricsOpen) ed.blue else ed.inkDim,
+                    tint = ed.inkDim,
                     size = 22.dp,
-                    onClick = { lyricsOpen = !lyricsOpen },
+                    onClick = onOpenLyrics,
                 )
                 Spacer(Modifier.width(22.dp))
                 EdIcon(
@@ -107,52 +107,6 @@ fun EditorialPlayer(
                 )
             }
 
-            if (lyricsOpen) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(top = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    EdCover(
-                        songId = state.artworkSongId,
-                        seed = state.title,
-                        modifier = Modifier.size(132.dp),
-                        corner = 20.dp,
-                    )
-                    Spacer(Modifier.width(16.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            text = state.title.ifBlank { "مفيش حاجة شغالة" },
-                            style = EdType.h3,
-                            color = ed.ink,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        if (state.subtitle.isNotBlank()) {
-                            Text(
-                                text = state.subtitle,
-                                style = EdType.meta,
-                                color = ed.inkDim,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(top = 4.dp),
-                            )
-                        }
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    EdNowBadge(if (state.isRadio) "بث مباشر" else "قيد التشغيل")
-                }
-                LyricsPanel(
-                    song = song,
-                    positionMs = state.positionMs,
-                    onClose = { lyricsOpen = false },
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                )
-            } else {
             // الغلاف مربع بعرض الشاشة — نفس شكل أغلفة الألبومات، مفيش تمديد ولا تشويه
             EdCover(
                 songId = state.artworkSongId,
@@ -242,7 +196,6 @@ fun EditorialPlayer(
                 color = ed.copper,
                 playing = state.isPlaying,
             )
-            }
 
             if (!voiceHint.isNullOrBlank()) {
                 Text(
@@ -291,40 +244,13 @@ fun EditorialPlayer(
                 TextAction(repeatLabel(state.repeatMode), onRepeat, active = state.repeatMode != 0)
                 TextAction(
                     label = if (state.sleepTimerEndsAt > 0L) "مؤقت شغال" else "مؤقت النوم",
-                    onClick = { showTimer = true },
+                    onClick = onOpenSleepTimer,
                 )
                 TextAction("أوامر صوتية", onVoice)
             }
         }
     }
 
-    if (showTimer) {
-        AlertDialog(
-            onDismissRequest = { showTimer = false },
-            containerColor = ed.bg,
-            title = { Text("مؤقت النوم", style = EdType.h3, color = ed.ink) },
-            text = {
-                Column {
-                    listOf(15, 30, 45, 60).forEach { minutes ->
-                        TextButton(onClick = {
-                            onSleepTimer(minutes)
-                            showTimer = false
-                        }) {
-                            Text("$minutes دقيقة", style = EdType.title, color = ed.copperInk)
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    onSleepTimer(null)
-                    showTimer = false
-                }) {
-                    Text("إلغاء المؤقت", style = EdType.title, color = ed.ink)
-                }
-            },
-        )
-    }
 }
 
 @Composable

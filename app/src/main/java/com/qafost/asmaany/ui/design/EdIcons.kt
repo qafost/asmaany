@@ -225,6 +225,19 @@ object EdIcons {
         }
     }
 
+    /** سهم رجوع — بيتقلب مع اتجاه الصفحة. */
+    val Arrow: ImageVector = build("arrow") {
+        stroke {
+            moveTo(5f, 12f)
+            lineTo(19f, 12f)
+        }
+        stroke {
+            moveTo(12.5f, 5.5f)
+            lineTo(19f, 12f)
+            lineTo(12.5f, 18.5f)
+        }
+    }
+
     /** فقاعة كلام — زرار الكلمات. */
     val Lyrics: ImageVector = build("lyrics") {
         stroke {

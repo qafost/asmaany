@@ -72,6 +72,8 @@ import com.qafost.asmaany.ui.FolderDetailScreen
 import com.qafost.asmaany.ui.MetadataFixScreen
 import com.qafost.asmaany.ui.design.EdMiniPlayer
 import com.qafost.asmaany.ui.design.EditorialPlayer
+import com.qafost.asmaany.ui.design.LyricsPage
+import com.qafost.asmaany.ui.design.SleepTimerPage
 import com.qafost.asmaany.ui.PlaylistDetailScreen
 import com.qafost.asmaany.ui.PlaylistsScreen
 import com.qafost.asmaany.ui.design.EditorialRadio
@@ -187,6 +189,8 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
     var folderDetail by remember { mutableStateOf<Pair<String, List<Song>>?>(null) }
     var showMetadataFixer by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
+    var lyricsPage by remember { mutableStateOf(false) }
+    var sleepPage by remember { mutableStateOf(false) }
     var updateInfo by remember { mutableStateOf<com.qafost.asmaany.data.UpdateInfo?>(null) }
     var updateProgress by remember { mutableStateOf<Float?>(null) }
     var updating by remember { mutableStateOf(false) }
@@ -634,6 +638,8 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                 isFavorite = isCurrentFavorite,
                 onToggleFavorite = { toggleFavorite() },
                 onSleepTimer = { minutes -> PlayerHub.setSleepTimer(minutes) },
+                onOpenSleepTimer = { sleepPage = true },
+                onOpenLyrics = { lyricsPage = true },
                 onVoice = {
                     if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
                         beginVoice()
@@ -649,6 +655,31 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                 onSeek = { PlayerHub.seekTo(it) },
                 onShuffle = { PlayerHub.toggleShuffle() },
                 onRepeat = { PlayerHub.cycleRepeat() },
+            )
+        }
+
+        if (lyricsPage) {
+            LyricsPage(
+                song = songs.firstOrNull { it.id == nowPlaying.songId },
+                positionMs = nowPlaying.positionMs,
+                durationMs = nowPlaying.durationMs,
+                isPlaying = nowPlaying.isPlaying,
+                onBack = { lyricsPage = false },
+                onToggle = { PlayerHub.togglePlayPause() },
+                onNext = { PlayerHub.next() },
+                onPrevious = { PlayerHub.previous() },
+                onSeek = { PlayerHub.seekTo(it) },
+            )
+        }
+
+        if (sleepPage) {
+            SleepTimerPage(
+                activeMinutes = nowPlaying.sleepTimerEndsAt > 0L,
+                onPick = { minutes ->
+                    PlayerHub.setSleepTimer(minutes)
+                    sleepPage = false
+                },
+                onBack = { sleepPage = false },
             )
         }
 
