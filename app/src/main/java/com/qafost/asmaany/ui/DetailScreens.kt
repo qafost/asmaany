@@ -84,58 +84,39 @@ fun ArtistDetailScreen(
 }
 
 @Composable
-fun SongPickerDialog(
+fun SongPickerPage(
     songs: List<Song>,
-    onDismiss: () -> Unit,
+    onDone: () -> Unit,
     onPick: (Song) -> Unit,
 ) {
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Card,
-        title = { Text("اختار أغاني", style = MaterialTheme.typography.titleLarge) },
-        text = {
-            LazyColumn(modifier = Modifier.height(360.dp)) {
-                items(songs, key = { it.id }) { song ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onPick(song) }
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Start,
-                    ) {
-                        Artwork(
-                            songId = song.id,
-                            seed = song.displayAlbum,
-                            modifier = Modifier.size(42.dp),
-                            shape = RoundedCornerShape(10.dp),
-                            iconSize = 14.dp,
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text(
-                                song.displayTitle,
-                                style = MaterialTheme.typography.titleMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                song.displayArtist.ifBlank { formatDuration(song.durationMs) },
-                                style = MaterialTheme.typography.labelSmall,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
+    val ed = com.qafost.asmaany.ui.design.LocalEd.current
+    com.qafost.asmaany.ui.design.EdPage(
+        title = "اختار أغاني",
+        onBack = onDone,
+        trailing = {
+            Text(
+                text = "خلصت",
+                style = com.qafost.asmaany.ui.design.EdType.meta,
+                color = ed.copperInk,
+                modifier = Modifier.clickable(onClick = onDone),
+            )
+        },
+    ) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 172.dp)) {
+            items(songs, key = { it.id }) { song ->
+                Row(Modifier.padding(horizontal = com.qafost.asmaany.ui.design.EdSpace.screenX)) {
+                    com.qafost.asmaany.ui.design.EdTrackRow(
+                        index = null,
+                        title = song.displayTitle,
+                        subtitle = song.displayArtist.ifBlank { formatDuration(song.durationMs) },
+                        durationMs = song.durationMs,
+                        coverSongId = song.id,
+                        onClick = { onPick(song) },
+                    )
                 }
             }
-        },
-        confirmButton = {
-            androidx.compose.material3.TextButton(onClick = onDismiss) {
-                Text("خلصت", color = Accent)
-            }
-        },
-    )
+        }
+    }
 }
 
 @Composable

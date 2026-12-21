@@ -735,9 +735,9 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
 
         val editingPlaylist = playlistDetail
         if (showSongPicker && editingPlaylist != null) {
-            SongPickerDialog(
+            SongPickerPage(
                 songs = songs,
-                onDismiss = { showSongPicker = false },
+                onDone = { showSongPicker = false },
                 onPick = { song ->
                     if (!editingPlaylist.songIds.contains(song.id)) {
                         val updated = editingPlaylist.copy(songIds = editingPlaylist.songIds + song.id)
