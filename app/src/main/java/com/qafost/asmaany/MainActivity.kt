@@ -85,7 +85,7 @@ import com.qafost.asmaany.ui.design.EditorialSearch
 import com.qafost.asmaany.ui.StatsScreen
 import com.qafost.asmaany.ui.SettingsScreen
 import com.qafost.asmaany.ui.ThemeMode
-import com.qafost.asmaany.ui.SongPickerDialog
+import com.qafost.asmaany.ui.SongPickerPage
 import com.qafost.asmaany.ui.TextSecondary
 import com.qafost.asmaany.ui.design.EdPillBar
 import kotlinx.coroutines.flow.MutableStateFlow
