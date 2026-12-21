@@ -194,6 +194,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
     var showMetadataFixer by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var lyricsPage by remember { mutableStateOf(false) }
+    var queuePage by remember { mutableStateOf(false) }
     var newPlaylistPage by remember { mutableStateOf(false) }
     var sleepPage by remember { mutableStateOf(false) }
     var updateInfo by remember { mutableStateOf<com.qafost.asmaany.data.UpdateInfo?>(null) }
@@ -661,6 +662,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                 onSleepTimer = { minutes -> PlayerHub.setSleepTimer(minutes) },
                 onOpenSleepTimer = { sleepPage = true },
                 onOpenLyrics = { lyricsPage = true },
+                onOpenQueue = { queuePage = true },
                 onVoice = {
                     if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
                         beginVoice()
@@ -676,6 +678,17 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                 onSeek = { PlayerHub.seekTo(it) },
                 onShuffle = { PlayerHub.toggleShuffle() },
                 onRepeat = { PlayerHub.cycleRepeat() },
+            )
+        }
+
+        if (queuePage) {
+            com.qafost.asmaany.ui.design.QueuePage(
+                entries = PlayerHub.queue(),
+                onBack = { queuePage = false },
+                onPick = { index ->
+                    PlayerHub.playQueueIndex(index)
+                    queuePage = false
+                },
             )
         }
 

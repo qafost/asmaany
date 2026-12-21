@@ -42,6 +42,15 @@ data class NowPlayingState(
     val nextSubtitle: String = "",
 )
 
+/** عنصر في قائمة الانتظار الحالية. */
+data class QueueEntry(
+    val index: Int,
+    val title: String,
+    val subtitle: String,
+    val songId: Long?,
+    val isCurrent: Boolean,
+)
+
 /**
  * حلقة الوصل بين الواجهة وخدمة التشغيل.
  * الواجهة بتنادي هنا، والخدمة هي اللي بتشغّل الصوت.
@@ -195,6 +204,33 @@ object PlayerHub {
     fun seekTo(positionMs: Long) {
         controller?.seekTo(positionMs)
         refresh()
+    }
+
+    /** قائمة الانتظار اللي في المشغّل دلوقتي، بالترتيب. */
+    fun queue(): List<QueueEntry> {
+        val current = controller ?: return emptyList()
+        val now = current.currentMediaItemIndex
+        return (0 until current.mediaItemCount).map { i ->
+            val item = current.getMediaItemAt(i)
+            val meta = item.mediaMetadata
+            QueueEntry(
+                index = i,
+                title = meta.title?.toString().orEmpty(),
+                subtitle = meta.artist?.toString().orEmpty(),
+                songId = item.mediaId.toLongOrNull(),
+                isCurrent = i == now,
+            )
+        }
+    }
+
+    /** ينطّ على عنصر من القايمة ويشغّله. */
+    fun playQueueIndex(index: Int) {
+        val current = controller ?: return
+        if (index in 0 until current.mediaItemCount) {
+            current.seekTo(index, 0L)
+            current.play()
+            refresh()
+        }
     }
 
     fun toggleShuffle() {

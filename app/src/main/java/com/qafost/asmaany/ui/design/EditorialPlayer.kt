@@ -46,6 +46,7 @@ fun EditorialPlayer(
     onSleepTimer: (Int?) -> Unit,
     onOpenSleepTimer: () -> Unit,
     onOpenLyrics: () -> Unit,
+    onOpenQueue: () -> Unit,
     onVoice: () -> Unit,
     voiceHint: String?,
     onToggleFavorite: () -> Unit,
@@ -134,6 +135,7 @@ fun EditorialPlayer(
                     color = ed.inkFaint,
                 )
                 Row(
+                    modifier = Modifier.clickable(onClick = onOpenQueue),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.End,
                 ) {
