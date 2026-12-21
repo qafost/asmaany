@@ -69,7 +69,7 @@ fun EdMood(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            ed.blue.copy(alpha = if (ed.isDark) 0.10f else 0.14f),
+                            ed.blue.copy(alpha = 0.12f),
                             Color.Transparent,
                         ),
                     ),
