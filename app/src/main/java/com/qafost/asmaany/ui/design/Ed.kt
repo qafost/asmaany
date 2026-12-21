@@ -56,10 +56,10 @@ data class EdColors(
 
 /** ليلي: أسود عميق + كريمي. النحاسي #C9A227 = 8.18:1 على الأسود. */
 val EdDark = EdColors(
-    bg = Color(0xFF0A0A0B),
-    bgTop = Color(0xFF0C0B0A),
-    bgMid = Color(0xFF0A0A0B),
-    bgBottom = Color(0xFF08080A),
+    bg = Color(0xFF08090C),
+    bgTop = Color(0xFF0E172E),
+    bgMid = Color(0xFF0A0F1B),
+    bgBottom = Color(0xFF07080B),
     ink = Color(0xFFF5F3EE),
     inkDim = Color(0x73F5F3EE),
     inkFaint = Color(0x59F5F3EE),
@@ -82,9 +82,9 @@ val EdDark = EdColors(
 /** نهاري: عاجي + حبر. النحاسي للنص #8A6410 = 5.14:1 على العاجي. */
 val EdLight = EdColors(
     bg = Color(0xFFFBFAF7),
-    bgTop = Color(0xFFFBFAF7),
-    bgMid = Color(0xFFFBFAF7),
-    bgBottom = Color(0xFFF7F5F0),
+    bgTop = Color(0xFFE2E9F8),
+    bgMid = Color(0xFFF3F4F7),
+    bgBottom = Color(0xFFFBFAF7),
     ink = Color(0xFF141414),
     inkDim = Color(0x8A141414),
     inkFaint = Color(0x66141414),
@@ -99,7 +99,7 @@ val EdLight = EdColors(
     track = Color(0x1A000000),
     pill = Color(0xF2FFFFFF),
     pillBorder = Color(0x14000000),
-    pillTint = Color(0x0A000000),
+    pillTint = Color(0x8CFFFFFF),
     pillSolid = Color(0xF7FFFFFF),
     isDark = false,
 )

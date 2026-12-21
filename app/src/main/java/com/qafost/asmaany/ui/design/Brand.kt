@@ -40,43 +40,38 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * مناخ الشاشة: تدرّج من لون الغلاف الشغال ناحية خلفية الثيم.
- * في الليلي بنخفّف اللون جداً (روح داكنة مش مسطحة)، وفي النهاري
- * بنغسله ناحية العاجي فالصفحة تبقى دافية.
+ * خلفية الشاشة: تدرّج من أزرق الهوية نفسه، مش من لون الغلاف.
+ * وهج أزرق خفيف فوق بينزل لغامق جداً في آخر الشاشة (وفي النهاري
+ * بينزل لعاجي فاتح). نفس الخلفية مهما كانت الأغنية الشغالة.
  */
 @Composable
 fun EdMood(
-    artColors: Pair<Color, Color>,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val ed = LocalEd.current
-    // مناخ الصفحة بيتولد من لون غلاف الأغنية الشغالة.
-    val top = if (ed.isDark) lerp(artColors.first, ed.bg, 0.74f) else lerp(artColors.first, ed.bg, 0.88f)
-    val mid = if (ed.isDark) lerp(artColors.first, ed.bg, 0.90f) else lerp(artColors.first, ed.bg, 0.95f)
     Box(
         modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    0f to top,
-                    0.42f to mid,
-                    1f to ed.bg,
+                    0f to ed.bgTop,
+                    0.42f to ed.bgMid,
+                    1f to ed.bgBottom,
                 ),
             ),
     ) {
-        // لمعة خفيفة في أعلى الشاشة تدي إحساس عمق بدل لون مسطح
+        // وهج أزرق في أعلى الشاشة يدّي إحساس عمق بدل لون مسطح
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(280.dp)
+                .height(320.dp)
                 .background(
-                    Brush.radialGradient(
+                    Brush.verticalGradient(
                         colors = listOf(
-                            (if (ed.isDark) Color.White.copy(alpha = 0.05f) else Color.White.copy(alpha = 0.55f)),
+                            ed.blue.copy(alpha = if (ed.isDark) 0.10f else 0.14f),
                             Color.Transparent,
                         ),
-                        radius = 620f,
                     ),
                 ),
         )

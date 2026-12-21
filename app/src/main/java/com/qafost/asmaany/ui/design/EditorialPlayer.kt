@@ -66,7 +66,7 @@ fun EditorialPlayer(
         0f
     }
 
-    EdMood(artColors) {
+    EdMood() {
         Column(
             Modifier
                 .fillMaxSize()

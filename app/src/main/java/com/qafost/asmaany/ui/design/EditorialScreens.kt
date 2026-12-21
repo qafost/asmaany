@@ -99,7 +99,7 @@ fun EditorialLibrary(
     val artColors = rememberArtColors(nowPlaying.artworkSongId, nowPlaying.title)
     val smart = remember(songs, stats) { smartPlaylists(songs, stats) }
 
-    EdMood(artColors) {
+    EdMood() {
         Column(Modifier.fillMaxSize()) {
             Row(
                 Modifier
@@ -336,7 +336,7 @@ fun EditorialSearch(
     }
     val artColors = rememberArtColors(nowPlaying.artworkSongId, nowPlaying.title)
 
-    EdMood(artColors) {
+    EdMood() {
         Column(Modifier.fillMaxSize()) {
             Column(
                 Modifier
@@ -450,7 +450,7 @@ fun EditorialRadio(
 ) {
     val ed = LocalEd.current
     val artColors = rememberArtColors(nowPlaying.artworkSongId, nowPlaying.title)
-    EdMood(artColors) {
+    EdMood() {
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
                 Column(

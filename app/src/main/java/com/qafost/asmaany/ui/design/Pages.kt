@@ -57,7 +57,7 @@ fun EdPage(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val ed = LocalEd.current
-    EdMood(Pair(ed.bgTop, ed.bgBottom)) {
+    EdMood() {
         Column(modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Row(
                 Modifier

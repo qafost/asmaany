@@ -52,7 +52,7 @@ fun EditorialHome(
         songId = if (nowPlaying.hasItem) nowPlaying.artworkSongId else heroAlbum?.artSong?.id,
         fallbackSeed = if (nowPlaying.hasItem) nowPlaying.title else heroAlbum?.name.orEmpty(),
     )
-    EdMood(artColors) {
+    EdMood() {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 28.dp),
