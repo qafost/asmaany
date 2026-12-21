@@ -88,13 +88,13 @@ fun EditorialLibrary(
     onOpenTools: () -> Unit,
     playlists: List<Playlist>,
     onCreatePlaylist: (String) -> Unit,
+    onOpenNewPlaylist: () -> Unit,
     onOpenPlaylist: (Playlist) -> Unit,
     stats: ListenStats,
     onOpenSmart: (String, List<Song>) -> Unit,
 ) {
     val ed = LocalEd.current
     var tab by remember { mutableIntStateOf(0) }
-    var newPlaylist by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
     val artColors = rememberArtColors(nowPlaying.artworkSongId, nowPlaying.title)
     val smart = remember(songs, stats) { smartPlaylists(songs, stats) }
@@ -248,7 +248,7 @@ fun EditorialLibrary(
                         Row(
                             Modifier
                                 .fillMaxWidth()
-                                .clickable { newPlaylist = true }
+                                .clickable { onOpenNewPlaylist() }
                                 .padding(horizontal = EdSpace.screenX, vertical = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -307,34 +307,6 @@ fun EditorialLibrary(
         }
     }
 
-    if (newPlaylist) {
-        AlertDialog(
-            onDismissRequest = { newPlaylist = false },
-            containerColor = ed.bg,
-            title = { Text("قايمة جديدة", style = EdType.h3, color = ed.ink) },
-            text = {
-                BasicTextField(
-                    value = newName,
-                    onValueChange = { newName = it },
-                    singleLine = true,
-                    textStyle = TextStyle(color = ed.ink),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (newName.isNotBlank()) onCreatePlaylist(newName.trim())
-                    newName = ""
-                    newPlaylist = false
-                }) { Text("اعملها", style = EdType.title, color = ed.copperInk) }
-            },
-            dismissButton = {
-                TextButton(onClick = { newPlaylist = false }) {
-                    Text("إلغاء", style = EdType.title, color = ed.inkDim)
-                }
-            },
-        )
-    }
 }
 
 /** البحث: سطر كتابة تحته خط، والنتايج بنفس لغة القوايم. */

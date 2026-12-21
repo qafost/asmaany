@@ -73,6 +73,7 @@ import com.qafost.asmaany.ui.MetadataFixScreen
 import com.qafost.asmaany.ui.design.EdMiniPlayer
 import com.qafost.asmaany.ui.design.EditorialPlayer
 import com.qafost.asmaany.ui.design.LyricsPage
+import com.qafost.asmaany.ui.design.NewPlaylistPage
 import com.qafost.asmaany.ui.design.SleepTimerPage
 import com.qafost.asmaany.ui.PlaylistDetailScreen
 import com.qafost.asmaany.ui.PlaylistsScreen
@@ -190,6 +191,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
     var showMetadataFixer by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var lyricsPage by remember { mutableStateOf(false) }
+    var newPlaylistPage by remember { mutableStateOf(false) }
     var sleepPage by remember { mutableStateOf(false) }
     var updateInfo by remember { mutableStateOf<com.qafost.asmaany.data.UpdateInfo?>(null) }
     var updateProgress by remember { mutableStateOf<Float?>(null) }
@@ -535,6 +537,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                             onOpenFolder = { name, list -> folderDetail = name to list },
                             onOpenTools = { showMetadataFixer = true },
                             playlists = playlists.filter { it.id != FAVORITES_ID },
+                            onOpenNewPlaylist = { newPlaylistPage = true },
                             onCreatePlaylist = { name ->
                                 persistPlaylists(
                                     playlists + Playlist(
@@ -669,6 +672,22 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                 onNext = { PlayerHub.next() },
                 onPrevious = { PlayerHub.previous() },
                 onSeek = { PlayerHub.seekTo(it) },
+            )
+        }
+
+        if (newPlaylistPage) {
+            NewPlaylistPage(
+                onBack = { newPlaylistPage = false },
+                onCreate = { name ->
+                    persistPlaylists(
+                        playlists + Playlist(
+                            id = "pl-${System.currentTimeMillis()}",
+                            name = name,
+                            songIds = emptyList(),
+                        ),
+                    )
+                    newPlaylistPage = false
+                },
             )
         }
 
