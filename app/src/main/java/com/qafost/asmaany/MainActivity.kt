@@ -377,23 +377,13 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
         persistPlaylists(updated)
     }
 
-    val barLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
-    var barBackdrop by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
-    val backdrop = com.qafost.asmaany.ui.rememberBlurredBackdrop(enabled = true)
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Ink),
     ) {
         Column(Modifier.fillMaxSize()) {
-            Box(
-                Modifier
-                    .weight(1f)
-                    .drawWithContent {
-                        barLayer.record { this@drawWithContent.drawContent() }
-                        drawLayer(barLayer)
-                    },
-            ) {
+            Box(Modifier.weight(1f)) {
                 when {
                     !hasPermission -> PermissionScreen {
                         permissionLauncher.launch(arrayOf(audioPermission()))
@@ -644,13 +634,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
             EdPillBar(
                 selected = tab,
                 onSelect = { tab = it; albumDetail = null; artistDetail = null; playlistDetail = null },
-                backdrop = barBackdrop,
             )
-        }
-
-        LaunchedEffect(tab, nowPlaying.songId, nowPlaying.hasItem, albumDetail, artistDetail, playlistDetail, loading) {
-            kotlinx.coroutines.delay(150)
-            barBackdrop = runCatching { barLayer.toImageBitmap() }.getOrNull()
         }
 
         if (playerOpen) {

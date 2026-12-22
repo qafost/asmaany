@@ -56,10 +56,10 @@ data class EdColors(
 
 /** ليلي: أسود عميق + كريمي. النحاسي #C9A227 = 8.18:1 على الأسود. */
 val EdDark = EdColors(
-    bg = Color(0xFF08090C),
-    bgTop = Color(0xFF0B1124),
-    bgMid = Color(0xFF0A0E1A),
-    bgBottom = Color(0xFF07080B),
+    bg = Color(0xFF000000),
+    bgTop = Color(0xFF000000),
+    bgMid = Color(0xFF000000),
+    bgBottom = Color(0xFF000000),
     ink = Color(0xFFF5F3EE),
     inkDim = Color(0x73F5F3EE),
     inkFaint = Color(0x59F5F3EE),
@@ -72,10 +72,10 @@ val EdDark = EdColors(
     rule = Color(0x12FFFFFF),
     ruleStrong = Color(0x24FFFFFF),
     track = Color(0x1FFFFFFF),
-    pill = Color(0xD90B1730),
-    pillBorder = Color(0x1FFFFFFF),
-    pillTint = Color(0xD90B1730),
-    pillSolid = Color(0xF20B1730),
+    pill = Color(0xFF000000),
+    pillBorder = Color(0x2BFFFFFF),
+    pillTint = Color(0x00000000),
+    pillSolid = Color(0xFF000000),
     isDark = true,
 )
 
@@ -97,10 +97,10 @@ val EdLight = EdColors(
     rule = Color(0x14000000),
     ruleStrong = Color(0x1F000000),
     track = Color(0x1A000000),
-    pill = Color(0xE8F8FAFF),
-    pillBorder = Color(0x1A0F1C33),
-    pillTint = Color(0xE8F8FAFF),
-    pillSolid = Color(0xF7F8FAFF),
+    pill = Color(0xFFFFFFFF),
+    pillBorder = Color(0x1A000000),
+    pillTint = Color(0x00000000),
+    pillSolid = Color(0xFFFFFFFF),
     isDark = false,
 )
 
@@ -114,7 +114,7 @@ object EdSpace {
     /** بين عنوان القسم ومحتواه. */
     val item = 12.dp
     val tight = 10.dp
-    val pillHeight = 66.dp
+    val pillHeight = 68.dp
     val pillSide = 16.dp
     val pillBottom = 12.dp
 }

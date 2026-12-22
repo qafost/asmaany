@@ -40,9 +40,8 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * خلفية الشاشة: تدرّج من أزرق الهوية نفسه، مش من لون الغلاف.
- * وهج أزرق خفيف فوق بينزل لغامق جداً في آخر الشاشة (وفي النهاري
- * بينزل لعاجي فاتح). نفس الخلفية مهما كانت الأغنية الشغالة.
+ * خلفية الشاشة: في الليلي سودا صافية — الأزرق في الأكسنت بس.
+ * في النهاري أوف-وايت بوهج أزرق خفيف من فوق.
  */
 @Composable
 fun EdMood(
@@ -53,28 +52,23 @@ fun EdMood(
     Box(
         modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    0f to ed.bgTop,
-                    0.42f to ed.bgMid,
-                    1f to ed.bgBottom,
-                ),
-            ),
+            .background(ed.bg),
     ) {
-        // وهج أزرق في أعلى الشاشة يدّي إحساس عمق بدل لون مسطح
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(320.dp)
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            ed.blue.copy(alpha = 0.12f),
-                            Color.Transparent,
+        if (!ed.isDark) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(320.dp)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                ed.blue.copy(alpha = 0.12f),
+                                Color.Transparent,
+                            ),
                         ),
                     ),
-                ),
-        )
+            )
+        }
         content()
     }
 }
