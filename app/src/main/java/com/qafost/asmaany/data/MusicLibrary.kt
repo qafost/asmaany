@@ -24,6 +24,7 @@ class MusicLibrary(context: Context) {
     suspend fun loadSongs(): List<Song> = withContext(Dispatchers.IO) { querySongs() }
 
     private fun querySongs(): List<Song> {
+        val settings = SettingsStore.current()
         val collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
         val projection = arrayOf(
             MediaStore.Audio.Media._ID,
@@ -61,15 +62,17 @@ class MusicLibrary(context: Context) {
             val pathCol = cursor.getColumnIndex(MediaStore.Audio.Media.DATA)
             while (cursor.moveToNext()) {
                 val path = if (pathCol >= 0) cursor.getString(pathCol).orEmpty() else ""
-                if (path.contains("/Ringtones/", true) ||
-                    path.contains("/Notifications/", true) ||
-                    path.contains("/Alarms/", true) ||
-                    path.contains("/ui/", true)
+                if (settings.ignoreSystemTones &&
+                    (path.contains("/Ringtones/", true) ||
+                        path.contains("/Notifications/", true) ||
+                        path.contains("/Alarms/", true) ||
+                        path.contains("/ui/", true))
                 ) {
                     continue
                 }
                 val durationMs = if (cursor.isNull(durationCol)) 0L else cursor.getLong(durationCol)
-                if (durationMs in 1..14999) {
+                val minDurationMs = if (settings.hideShortSongs) 30_000L else 15_000L
+                if (durationMs in 1 until minDurationMs) {
                     // مقاطع قصيرة جدًا غالبًا نغمات أو تنبيهات
                     continue
                 }

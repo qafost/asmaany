@@ -30,7 +30,7 @@ class PlaybackService : MediaSessionService() {
                     .build(),
                 true,
             )
-            .setHandleAudioBecomingNoisy(true)
+            .setHandleAudioBecomingNoisy(com.qafost.asmaany.data.SettingsStore.current().pauseOnUnplug)
             .build()
 
         val sessionActivity = PendingIntent.getActivity(

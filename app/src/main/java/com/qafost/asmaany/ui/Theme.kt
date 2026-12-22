@@ -162,14 +162,38 @@ private fun typography(palette: Palette) = Typography(
 )
 
 @Composable
-fun AsmaanyTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> Unit) {
+fun AsmaanyTheme(
+    mode: ThemeMode = ThemeMode.SYSTEM,
+    accent: Color? = null,
+    fontScale: Float = 1f,
+    content: @Composable () -> Unit,
+) {
     val dark = when (mode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.DARK -> true
         ThemeMode.LIGHT -> false
     }
-    val palette = if (dark) DarkPalette else LightPalette
-    val ed = if (dark) com.qafost.asmaany.ui.design.EdDark else com.qafost.asmaany.ui.design.EdLight
+    val base = if (dark) DarkPalette else LightPalette
+    val baseEd = if (dark) com.qafost.asmaany.ui.design.EdDark else com.qafost.asmaany.ui.design.EdLight
+    // لون الأكسنت المختار: بنبني منه نسخة مقروءة للخلفية الحالية.
+    val palette = if (accent == null) base else base.copy(
+        accent = accent,
+        accentText = if (dark) androidx.compose.ui.graphics.lerp(accent, Color.White, 0.35f)
+        else androidx.compose.ui.graphics.lerp(accent, Color.Black, 0.22f),
+        accentSoft = if (dark) androidx.compose.ui.graphics.lerp(accent, Color.Black, 0.72f)
+        else androidx.compose.ui.graphics.lerp(accent, Color.White, 0.86f),
+    )
+    val ed = if (accent == null) baseEd else baseEd.copy(
+        blue = accent,
+        copper = accent,
+        copperInk = if (dark) androidx.compose.ui.graphics.lerp(accent, Color.White, 0.35f)
+        else androidx.compose.ui.graphics.lerp(accent, Color.Black, 0.22f),
+    )
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides
+            androidx.compose.ui.unit.Density(density.density, fontScale),
+    ) {
     CompositionLocalProvider(LocalPalette provides palette) {
         CompositionLocalProvider(com.qafost.asmaany.ui.design.LocalEd provides ed) {
             MaterialTheme(
@@ -178,5 +202,6 @@ fun AsmaanyTheme(mode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> 
                 content = content,
             )
         }
+    }
     }
 }

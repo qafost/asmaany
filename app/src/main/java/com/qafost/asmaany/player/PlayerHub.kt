@@ -115,8 +115,27 @@ object PlayerHub {
         val items = songs.map { songItem(it) }
         val index = startIndex.coerceIn(0, items.lastIndex)
         current.setMediaItems(items, index, 0L)
+        val settings = com.qafost.asmaany.data.SettingsStore.current()
+        current.shuffleModeEnabled = settings.shuffleByDefault
+        current.repeatMode = if (settings.repeatAllByDefault) Player.REPEAT_MODE_ALL else Player.REPEAT_MODE_OFF
         current.prepare()
         current.play()
+        songs.getOrNull(index)?.let { com.qafost.asmaany.data.SettingsStore.setLastSongId(it.id) }
+        refresh()
+    }
+
+    /**
+     * يحضّر قايمة الأغاني على أغنية معيّنة من غير ما يشغّل —
+     * بيستخدمها خيار «استئناف آخر أغنية» عند فتح التطبيق.
+     */
+    fun prepareSongs(songs: List<Song>, startIndex: Int) {
+        val current = controller ?: return
+        if (songs.isEmpty()) return
+        val items = songs.map { songItem(it) }
+        val index = startIndex.coerceIn(0, items.lastIndex)
+        current.setMediaItems(items, index, 0L)
+        current.prepare()
+        current.pause()
         refresh()
     }
 

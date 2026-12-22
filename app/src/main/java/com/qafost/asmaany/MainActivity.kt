@@ -113,12 +113,17 @@ class MainActivity : ComponentActivity() {
                 )
             }
             val themeOverride by OpenRequests.theme.collectAsState()
+            val appSettings by com.qafost.asmaany.data.SettingsStore.state.collectAsState()
             val effectiveMode = when (themeOverride) {
                 "light" -> ThemeMode.LIGHT
                 "dark" -> ThemeMode.DARK
                 else -> themeMode
             }
-            AsmaanyTheme(mode = effectiveMode) {
+            AsmaanyTheme(
+                mode = effectiveMode,
+                accent = androidx.compose.ui.graphics.Color(appSettings.accent.color),
+                fontScale = appSettings.fontScale,
+            ) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     AsmaanyRoot(
                         themeMode = themeMode,
@@ -233,6 +238,18 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
     var showSongPicker by remember { mutableStateOf(false) }
 
     val nowPlaying by PlayerHub.state.collectAsState()
+
+    var restoredLastSong by remember { mutableStateOf(false) }
+    LaunchedEffect(nowPlaying.connected, songs, hasPermission) {
+        if (restoredLastSong || !hasPermission || songs.isEmpty() || !nowPlaying.connected) return@LaunchedEffect
+        restoredLastSong = true
+        val settings = com.qafost.asmaany.data.SettingsStore.current()
+        if (settings.resumeLastSong && !nowPlaying.hasItem) {
+            val index = songs.indexOfFirst { it.id == com.qafost.asmaany.data.SettingsStore.lastSongId() }
+            if (index >= 0) PlayerHub.prepareSongs(songs, index)
+        }
+    }
+
     val openPlayerRequest by OpenRequests.openPlayer.collectAsState()
     val screenRequest by OpenRequests.screen.collectAsState()
 
@@ -251,15 +268,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
         com.qafost.asmaany.ui.LibraryCounters(
             songs = songs.size,
             albums = albums.size,
-            artists = artists.size,
-            folders = folders.size,
-            playlists = playlists.count { it.id != FAVORITES_ID },
-            favorites = playlists.firstOrNull { it.id == FAVORITES_ID }?.songIds?.size ?: 0,
             totalDurationMs = songs.sumOf { it.durationMs },
-            totalBytes = songs.sumOf { it.sizeBytes },
-            duplicateGroups = com.qafost.asmaany.data.findDuplicates(songs).size,
-            lastAddedEpochSeconds = songs.maxOfOrNull { it.dateAdded } ?: 0L,
-            stations = RadioStations.all.size,
             version = appVersion,
         )
     }
@@ -466,8 +475,10 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                         onThemeMode = onThemeMode,
                         onOpenMetadataFix = { showSettings = false; showMetadataFixer = true },
                         onOpenStats = { showSettings = false; showStats = true },
-                        onOpenDuplicates = { showSettings = false; showDuplicates = true },
-                        onOpenDrive = { showSettings = false; showDrive = true },
+                        onOpenSleepTimer = { showSettings = false; sleepPage = true },
+                        onRescanLibrary = {
+                            scope.launch { songs = app.library.loadSongs() }
+                        },
                         onBack = { showSettings = false },
                     )
 
