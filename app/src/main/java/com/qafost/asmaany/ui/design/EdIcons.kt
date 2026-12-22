@@ -185,6 +185,15 @@ object EdIcons {
         }
     }
 
+    val Repeat: ImageVector = build("repeat") {
+        stroke {
+            moveTo(6f, 8.5f); lineTo(15.5f, 8.5f)
+            moveTo(13.5f, 6.5f); lineTo(15.5f, 8.5f); lineTo(13.5f, 10.5f)
+            moveTo(18f, 15.5f); lineTo(8.5f, 15.5f)
+            moveTo(10.5f, 13.5f); lineTo(8.5f, 15.5f); lineTo(10.5f, 17.5f)
+        }
+    }
+
     val Sliders: ImageVector = build("sliders") {
         stroke {
             moveTo(4f, 7.5f); lineTo(20f, 7.5f)

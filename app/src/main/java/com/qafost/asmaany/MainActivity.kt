@@ -295,6 +295,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
     var showStats by remember { mutableStateOf(false) }
     var showDuplicates by remember { mutableStateOf(false) }
     var showDrive by remember { mutableStateOf(false) }
+    var showHiddenSongs by remember { mutableStateOf(false) }
 
     val deleteLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult(),
@@ -545,6 +546,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                         onOpenStats = { showSettings = false; showStats = true },
                         onOpenDuplicates = { showSettings = false; showDuplicates = true },
                         onOpenDrive = { showSettings = false; showDrive = true },
+                        onOpenHiddenSongs = { showSettings = false; showHiddenSongs = true },
                         onOpenSleepTimer = { showSettings = false; sleepPage = true },
                         onRescanLibrary = {
                             scope.launch { songs = app.library.loadSongs() }
@@ -775,6 +777,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                     sleepPage = false
                     newPlaylistPage = false
                     optionsSong = null
+                    showHiddenSongs = false
                     closePlayer()
                 },
             )
@@ -822,6 +825,15 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                 onRepeat = { PlayerHub.cycleRepeat() },
             )
             }
+        }
+
+        if (showHiddenSongs) {
+            com.qafost.asmaany.ui.HiddenSongsPage(
+                onBack = { showHiddenSongs = false },
+                onRestored = {
+                    scope.launch { songs = app.library.loadSongs() }
+                },
+            )
         }
 
         val editingSong = optionsSong

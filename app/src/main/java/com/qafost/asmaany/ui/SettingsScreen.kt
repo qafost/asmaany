@@ -71,6 +71,7 @@ fun SettingsScreen(
     onOpenStats: () -> Unit,
     onOpenDuplicates: () -> Unit,
     onOpenDrive: () -> Unit,
+    onOpenHiddenSongs: () -> Unit,
     onOpenSleepTimer: () -> Unit,
     onRescanLibrary: () -> Unit,
     onBack: () -> Unit,
@@ -209,6 +210,12 @@ fun SettingsScreen(
                 title = "إعادة فحص المكتبة",
                 subtitle = "بيدوّر على الملفات الجديدة تاني",
                 onClick = onRescanLibrary,
+            )
+            ActionRow(
+                icon = EdIcons.Close,
+                title = "الأغاني المخفية",
+                subtitle = "أي أغنية خبّيتها ترجّعها من هنا",
+                onClick = onOpenHiddenSongs,
             )
             ActionRow(
                 icon = EdIcons.Vinyl,

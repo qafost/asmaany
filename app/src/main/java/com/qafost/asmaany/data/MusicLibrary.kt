@@ -21,9 +21,10 @@ class MusicLibrary(context: Context) {
     private val playlistStore = PlaylistStore(appContext)
     private val fixStore = MetadataFixStore(appContext)
 
-    suspend fun loadSongs(): List<Song> = withContext(Dispatchers.IO) { querySongs() }
+    suspend fun loadSongs(includeHidden: Boolean = false): List<Song> =
+        withContext(Dispatchers.IO) { querySongs(includeHidden) }
 
-    private fun querySongs(): List<Song> {
+    private fun querySongs(includeHidden: Boolean = false): List<Song> {
         val settings = SettingsStore.current()
         val collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
         val projection = arrayOf(
@@ -93,9 +94,11 @@ class MusicLibrary(context: Context) {
                 )
             }
         }
-        val hidden = HiddenSongs.ids(appContext)
-        if (hidden.isNotEmpty()) {
-            songs.removeAll { it.id in hidden }
+        if (!includeHidden) {
+            val hidden = HiddenSongs.ids(appContext)
+            if (hidden.isNotEmpty()) {
+                songs.removeAll { it.id in hidden }
+            }
         }
         val fixes = fixStore.all()
         if (fixes.isNotEmpty()) {
