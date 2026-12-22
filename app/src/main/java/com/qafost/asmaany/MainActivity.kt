@@ -44,7 +44,13 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -186,7 +192,13 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
     var playlists by remember { mutableStateOf<List<Playlist>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var tab by remember { mutableIntStateOf(0) }
-    var playerOpen by remember { mutableStateOf(false) }
+    val playerProgress = remember { Animatable(0f) }
+    fun openPlayer() {
+        scope.launch { playerProgress.animateTo(1f, tween(240)) }
+    }
+    fun closePlayer() {
+        scope.launch { playerProgress.animateTo(0f, tween(220)) }
+    }
     var albumDetail by remember { mutableStateOf<Album?>(null) }
     var artistDetail by remember { mutableStateOf<Artist?>(null) }
     var playlistDetail by remember { mutableStateOf<Playlist?>(null) }
@@ -320,7 +332,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
 
     LaunchedEffect(openPlayerRequest) {
         if (openPlayerRequest) {
-            playerOpen = true
+            openPlayer()
             OpenRequests.openPlayer.value = false
         }
     }
@@ -330,7 +342,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
         if (!nowPlaying.connected) return@LaunchedEffect
         PlayerHub.playUri(uri, "ملف مشترك", "")
         OpenRequests.sharedUri.value = null
-        playerOpen = true
+        openPlayer()
     }
 
     LaunchedEffect(screenRequest) {
@@ -347,23 +359,23 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
         when (target) {
             "player" -> {
                 if (songs.isNotEmpty()) PlayerHub.playSongs(songs, 0)
-                playerOpen = true
+                openPlayer()
             }
             "radio-player" -> {
                 RadioStations.all.firstOrNull()?.let { PlayerHub.playRadio(it) }
-                playerOpen = true
+                openPlayer()
             }
             "library" -> tab = 1
             "search" -> tab = 2
             "radio" -> tab = 3
             "playlists" -> tab = 1
             "settings" -> {
-                playerOpen = false
+                closePlayer()
                 showSettings = true
             }
             "home" -> {
                 showSettings = false
-                playerOpen = false
+                closePlayer()
                 albumDetail = null
                 artistDetail = null
                 folderDetail = null
@@ -644,10 +656,21 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                     },
                 )
             }
-            if (nowPlaying.hasItem && !playerOpen) {
+            if (nowPlaying.hasItem && playerProgress.value < 0.99f) {
                 EdMiniPlayer(
                     state = nowPlaying,
-                    onOpen = { playerOpen = true },
+                    onOpen = { openPlayer() },
+                    modifier = Modifier.draggable(
+                        orientation = Orientation.Vertical,
+                        state = rememberDraggableState { delta ->
+                            scope.launch {
+                                playerProgress.snapTo((playerProgress.value - delta / 420f).coerceIn(0f, 1f))
+                            }
+                        },
+                        onDragStopped = {
+                            if (playerProgress.value > 0.32f) openPlayer() else closePlayer()
+                        },
+                    ),
                     onToggle = { PlayerHub.togglePlayPause() },
                     onNext = { PlayerHub.next() },
                 )
@@ -659,7 +682,18 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
             )
         }
 
-        if (playerOpen) {
+        if (playerProgress.value > 0f) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        translationY = (1f - playerProgress.value) * size.height
+                        val scale = 0.94f + 0.06f * playerProgress.value
+                        scaleX = scale
+                        scaleY = scale
+                        alpha = playerProgress.value.coerceIn(0f, 1f)
+                    },
+            ) {
             EditorialPlayer(
                 state = nowPlaying,
                 song = songs.firstOrNull { it.id == nowPlaying.songId },
@@ -677,7 +711,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                     }
                 },
                 voiceHint = voiceHint,
-                onClose = { playerOpen = false },
+                onClose = { closePlayer() },
                 onToggle = { PlayerHub.togglePlayPause() },
                 onNext = { PlayerHub.next() },
                 onPrevious = { PlayerHub.previous() },
@@ -685,6 +719,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                 onShuffle = { PlayerHub.toggleShuffle() },
                 onRepeat = { PlayerHub.cycleRepeat() },
             )
+            }
         }
 
         if (queuePage) {

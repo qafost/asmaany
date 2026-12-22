@@ -301,8 +301,8 @@ fun EdPlayButton(
 }
 
 /**
- * المشغّل الصغير فوق الشريط. بياخد مساحته في الـColumn،
- * فمستحيل يتداخل مع الشريط اللي تحته.
+ * شريط الأغنية الشغالة فوق الشريط السفلي: خلفية صلبة، حواف مدورة ٨ من فوق،
+ * ومسافة ٢٢ من الجناب. قابل للسحب لفوق لفتح صفحة المشغّل.
  */
 @Composable
 fun EdMiniPlayer(
@@ -310,15 +310,21 @@ fun EdMiniPlayer(
     onOpen: () -> Unit,
     onToggle: () -> Unit,
     onNext: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val ed = LocalEd.current
-    Column(Modifier.fillMaxWidth()) {
-        EdRule()
+    Box(
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = 22.dp)
+            .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
+            .background(ed.miniBar),
+    ) {
         Row(
             Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onOpen)
-                .padding(horizontal = EdSpace.screenX, vertical = 10.dp),
+                .padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             EdCover(

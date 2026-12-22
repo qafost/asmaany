@@ -51,6 +51,8 @@ data class EdColors(
     val pillTint: Color,
     /** لو البلور مش متاح: خلفية معتّمة صلبة — المحتوى ما يبانش من وراها. */
     val pillSolid: Color,
+    /** خلفية شريط الأغنية الصغير فوق الشريط السفلي — صلبة. */
+    val miniBar: Color,
     val isDark: Boolean,
 )
 
@@ -76,6 +78,7 @@ val EdDark = EdColors(
     pillBorder = Color(0x2BFFFFFF),
     pillTint = Color(0x00000000),
     pillSolid = Color(0xFF000000),
+    miniBar = Color(0xFF141414),
     isDark = true,
 )
 
@@ -101,6 +104,7 @@ val EdLight = EdColors(
     pillBorder = Color(0x1A000000),
     pillTint = Color(0x00000000),
     pillSolid = Color(0xFFFFFFFF),
+    miniBar = Color(0xFFF1F1EF),
     isDark = false,
 )
 
