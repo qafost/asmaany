@@ -214,6 +214,9 @@ class MusicLibrary(context: Context) {
     fun saveMetadataFix(songId: Long, title: String, artist: String, album: String) =
         fixStore.put(songId, MetadataFixStore.Fix(title, artist, album))
 
+    /** يرجّع الاسم الأصلي اللي جاي من الملف. */
+    fun clearMetadataFix(songId: Long) = fixStore.remove(songId)
+
     /** الأغاني اللي محتاجة ضبط: فنان أو ألبوم فاضي، أو العنوان مجرد اسم ملف. */
     fun songsNeedingFix(songs: List<Song>): List<Song> = songs.filter { song ->
         song.artist.isBlank() ||

@@ -47,11 +47,14 @@ import com.qafost.asmaany.ui.design.LocalEd
 @Composable
 fun MetadataFixScreen(
     songs: List<Song>,
+    fixedIds: Set<Long>,
     onBack: () -> Unit,
     onSave: (Song, String, String, String) -> Unit,
+    onReset: (Song) -> Unit,
 ) {
     val ed = LocalEd.current
     var editing by remember { mutableStateOf<Song?>(null) }
+    var query by remember { mutableStateOf("") }
     val current = editing
 
     if (current != null) {
@@ -66,17 +69,54 @@ fun MetadataFixScreen(
         return
     }
 
+    val shown = remember(songs, query) {
+        if (query.isBlank()) {
+            songs
+        } else {
+            val q = query.trim()
+            songs.filter {
+                it.displayTitle.contains(q, true) || it.displayArtist.contains(q, true) || it.displayAlbum.contains(q, true)
+            }
+        }
+    }
+    val needFix = shown.count { it.id !in fixedIds && (it.artist.isBlank() || it.displayArtist == "فنان غير معروف" || it.title.isBlank()) }
+
     EdPage(
         title = "ضبط المكتبة",
         onBack = onBack,
         trailing = {
-            EdCaps("${songs.size} أغنية", color = ed.inkFaint)
+            EdCaps("$needFix ناقصة", color = ed.inkFaint)
         },
     ) {
-        if (songs.isEmpty()) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = EdSpace.screenX, vertical = 10.dp),
+        ) {
+            TextField(
+                value = query,
+                onValueChange = { query = it },
+                singleLine = true,
+                placeholder = { Text("دوّر على أغنية", style = EdType.meta, color = ed.inkFaint) },
+                shape = RoundedCornerShape(14.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = ed.pill,
+                    unfocusedContainerColor = ed.pill,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    focusedTextColor = ed.ink,
+                    unfocusedTextColor = ed.ink,
+                    cursorColor = ed.blue,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        EdRule()
+
+        if (shown.isEmpty()) {
             EdEmpty(
-                title = "المكتبة مضبوطة",
-                hint = "كل أغنية عندها فنان وألبوم. مفيش حاجة محتاجة تصليح.",
+                title = "مفيش نتايج",
+                hint = "جرّب اسم تاني.",
                 modifier = Modifier.padding(horizontal = EdSpace.screenX),
             )
             return@EdPage
@@ -86,7 +126,8 @@ fun MetadataFixScreen(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 172.dp),
         ) {
-            items(songs, key = { it.id }) { song ->
+            items(shown, key = { it.id }) { song ->
+                val edited = song.id in fixedIds
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -118,16 +159,28 @@ fun MetadataFixScreen(
                         )
                     }
                     Spacer(Modifier.width(10.dp))
-                    Text(
-                        "اضبط",
-                        style = EdType.meta,
-                        color = ed.copperInk,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(ed.blue.copy(alpha = 0.14f))
-                            .clickable { editing = song }
-                            .padding(horizontal = 13.dp, vertical = 7.dp),
-                    )
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            "اضبط",
+                            style = EdType.meta,
+                            color = ed.copperInk,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(ed.blue.copy(alpha = 0.14f))
+                                .clickable { editing = song }
+                                .padding(horizontal = 13.dp, vertical = 7.dp),
+                        )
+                        if (edited) {
+                            Text(
+                                "رجّع الأصلي",
+                                style = EdType.meta,
+                                color = ed.inkFaint,
+                                modifier = Modifier
+                                    .padding(top = 6.dp)
+                                    .clickable { onReset(song) },
+                            )
+                        }
+                    }
                 }
                 EdRule()
             }

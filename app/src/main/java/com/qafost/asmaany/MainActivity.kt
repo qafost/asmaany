@@ -558,14 +558,16 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                     )
 
                     showMetadataFixer -> MetadataFixScreen(
-                        songs = songsToFix,
+                        songs = songs,
+                        fixedIds = app.library.metadataFixes().keys,
                         onBack = { showMetadataFixer = false },
                         onSave = { song, title, artist, album ->
                             app.library.saveMetadataFix(song.id, title, artist, album)
-                            scope.launch {
-                                songs = app.library.loadSongs()
-                                showMetadataFixer = false
-                            }
+                            scope.launch { songs = app.library.loadSongs() }
+                        },
+                        onReset = { song ->
+                            app.library.clearMetadataFix(song.id)
+                            scope.launch { songs = app.library.loadSongs() }
                         },
                     )
 
