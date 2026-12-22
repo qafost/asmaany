@@ -53,7 +53,10 @@ import com.qafost.asmaany.data.Song
 import com.qafost.asmaany.player.NowPlayingState
 import kotlin.math.abs
 
-/** غلاف الأغنية. لو مفيش صورة مدمجة بيظهر تدرّج هادي، مش مربع فاضي. */
+/**
+ * غلاف الأغنية: الغلاف المخصّص، وإلا المدمج في الملف، وإلا **أيقونة التطبيق**
+ * على خلفية هادية — مفيش حروف ولا مربعات ملونة.
+ */
 @Composable
 fun Artwork(
     songId: Long?,
@@ -65,27 +68,31 @@ fun Artwork(
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as AsmaanyApp
+    val palette = LocalPalette.current
     var bitmap by remember(songId) { mutableStateOf<Bitmap?>(null) }
-    // بديل محترم لما مفيش غلاف: أول حرف من الاسم على لون مشتق منه
-    val initial = remember(seed) { seed.trim().firstOrNull()?.toString().orEmpty() }
 
     LaunchedEffect(songId) {
         bitmap = if (songId != null) app.library.artworkById(songId) else null
     }
 
-    val isDarkTheme = LocalPalette.current.isDark
-    BoxWithConstraints(
+    val appIcon = remember {
+        runCatching {
+            val drawable = context.applicationInfo.loadIcon(context.packageManager)
+            val size = 192
+            val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(out)
+            drawable.setBounds(0, 0, size, size)
+            drawable.draw(canvas)
+            out
+        }.getOrNull()
+    }
+
+    Box(
         modifier = modifier
             .clip(shape)
-            .background(
-                placeholderBrush(
-                    seed = seed.ifBlank { songId?.toString().orEmpty() },
-                    isDark = isDarkTheme,
-                ),
-            ),
+            .background(palette.surfaceAlt),
         contentAlignment = Alignment.Center,
     ) {
-        val letterSize = (maxWidth.value * 0.36f).sp
         val current = bitmap
         if (current != null) {
             Image(
@@ -94,20 +101,18 @@ fun Artwork(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
-        } else if (initial.isNotBlank()) {
-            Text(
-                text = initial,
-                color = Color.White.copy(alpha = 0.92f),
-                style = MaterialTheme.typography.displayLarge.copy(
-                    fontSize = letterSize,
-                    fontWeight = FontWeight.Bold,
-                ),
+        } else if (appIcon != null) {
+            Image(
+                bitmap = appIcon.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize(0.52f),
             )
         } else if (showIcon) {
             Icon(
                 imageVector = Lucide.Music,
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.22f),
+                tint = palette.textTertiary,
                 modifier = Modifier.size(iconSize),
             )
         }

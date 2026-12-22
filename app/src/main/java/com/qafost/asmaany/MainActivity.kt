@@ -201,6 +201,65 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
     var playlists by remember { mutableStateOf<List<Playlist>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var tab by remember { mutableIntStateOf(0) }
+    var optionsSong by remember { mutableStateOf<Song?>(null) }
+    var coverBusy by remember { mutableStateOf(false) }
+    var coverMessage by remember { mutableStateOf<String?>(null) }
+    var pendingDeleteId by remember { mutableStateOf<Long?>(null) }
+
+    fun hideSong(song: Song) {
+        com.qafost.asmaany.data.HiddenSongs.hide(context, song.id)
+        songs = songs.filterNot { it.id == song.id }
+        optionsSong = null
+    }
+
+    val coverPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        val target = optionsSong ?: return@rememberLauncherForActivityResult
+        if (uri == null) return@rememberLauncherForActivityResult
+        coverBusy = true
+        scope.launch {
+            val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.qafost.asmaany.data.CoverStore.saveFromUri(context, target.id, uri)
+            }
+            coverBusy = false
+            coverMessage = if (ok) "اتحفظت الصورة" else "مش عارف أقرا الصورة دي"
+        }
+    }
+
+    val deleteLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult(),
+    ) { result ->
+        val id = pendingDeleteId
+        pendingDeleteId = null
+        if (result.resultCode == android.app.Activity.RESULT_OK && id != null) {
+            songs = songs.filterNot { it.id == id }
+            optionsSong = null
+        }
+    }
+
+    fun deleteFile(song: Song) {
+        val uri = android.content.ContentUris.withAppendedId(
+            android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+            song.id,
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            pendingDeleteId = song.id
+            val request = android.provider.MediaStore.createTrashRequest(context.contentResolver, listOf(uri), true)
+            deleteLauncher.launch(
+                androidx.activity.result.IntentSenderRequest.Builder(request.intentSender).build(),
+            )
+        } else {
+            val removed = runCatching { context.contentResolver.delete(uri, null, null) }.getOrDefault(0)
+            if (removed > 0) {
+                songs = songs.filterNot { it.id == song.id }
+                optionsSong = null
+            } else {
+                coverMessage = "النظام رفض حذف الملف"
+            }
+        }
+    }
+
     val playerProgress = remember { Animatable(0f) }
     var playerVisible by remember { mutableStateOf(false) }
     fun openPlayer() {
@@ -715,6 +774,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                     lyricsPage = false
                     sleepPage = false
                     newPlaylistPage = false
+                    optionsSong = null
                     closePlayer()
                 },
             )
@@ -742,6 +802,9 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                 onOpenSleepTimer = { sleepPage = true },
                 onOpenLyrics = { lyricsPage = true },
                 onOpenQueue = { queuePage = true },
+                onOpenOptions = {
+                    optionsSong = songs.firstOrNull { it.id == nowPlaying.songId }
+                },
                 onVoice = {
                     if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
                         beginVoice()
@@ -759,6 +822,35 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                 onRepeat = { PlayerHub.cycleRepeat() },
             )
             }
+        }
+
+        val editingSong = optionsSong
+        if (editingSong != null) {
+            com.qafost.asmaany.ui.SongOptionsPage(
+                song = editingSong,
+                hasCustomCover = com.qafost.asmaany.data.CoverStore.has(context, editingSong.id),
+                busy = coverBusy,
+                message = coverMessage,
+                onBack = { optionsSong = null; coverMessage = null },
+                onPickFromDevice = { coverPicker.launch(arrayOf("image/*")) },
+                onFetchFromUrl = { link ->
+                    coverBusy = true
+                    coverMessage = null
+                    scope.launch {
+                        val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            com.qafost.asmaany.data.CoverStore.saveFromUrl(context, editingSong.id, link)
+                        }
+                        coverBusy = false
+                        coverMessage = if (ok) "نزلت الصورة" else "الرابط مش صورة شغالة"
+                    }
+                },
+                onRemoveCover = {
+                    com.qafost.asmaany.data.CoverStore.clear(context, editingSong.id)
+                    coverMessage = "اتشالت الصورة"
+                },
+                onHide = { hideSong(editingSong) },
+                onDeleteFile = { deleteFile(editingSong) },
+            )
         }
 
         if (queuePage) {

@@ -93,6 +93,10 @@ class MusicLibrary(context: Context) {
                 )
             }
         }
+        val hidden = HiddenSongs.ids(appContext)
+        if (hidden.isNotEmpty()) {
+            songs.removeAll { it.id in hidden }
+        }
         val fixes = fixStore.all()
         if (fixes.isNotEmpty()) {
             for (index in songs.indices) {
@@ -193,6 +197,8 @@ class MusicLibrary(context: Context) {
 
     /** صورة الغلاف لأغنية بالـ id بتاعها (بتُستخدم في الواجهة وشاشة القفل). */
     suspend fun artworkById(songId: Long): Bitmap? = withContext(Dispatchers.IO) {
+        // غلاف مخصّص من عند صاحب المكتبة بياخد الأولوية على المدمج في الملف.
+        CoverStore.bitmap(appContext, songId)?.let { return@withContext it }
         val uri = android.content.ContentUris
             .withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, songId)
             .toString()

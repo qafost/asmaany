@@ -41,6 +41,11 @@ class ArtworkProvider : ContentProvider() {
     }
 
     private fun readEmbeddedPicture(context: Context, songId: Long): ByteArray? {
+        // الغلاف المخصّص الأول (لو موجود) عشان الإشعار وشاشة القفل يشوفوه كمان.
+        val custom = CoverStore.fileFor(context, songId)
+        if (custom.isFile) {
+            runCatching { return custom.readBytes() }
+        }
         val songUri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, songId)
         val retriever = MediaMetadataRetriever()
         return try {

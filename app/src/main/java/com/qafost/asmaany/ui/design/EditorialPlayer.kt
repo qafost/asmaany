@@ -47,6 +47,7 @@ fun EditorialPlayer(
     onOpenSleepTimer: () -> Unit,
     onOpenLyrics: () -> Unit,
     onOpenQueue: () -> Unit,
+    onOpenOptions: () -> Unit,
     onVoice: () -> Unit,
     voiceHint: String?,
     onToggleFavorite: () -> Unit,
@@ -105,6 +106,14 @@ fun EditorialPlayer(
                     tint = if (state.shuffle) ed.copperInk else ed.inkDim,
                     size = 22.dp,
                     onClick = onShuffle,
+                )
+                Spacer(Modifier.width(22.dp))
+                EdIcon(
+                    icon = EdIcons.Sliders,
+                    contentDescription = "خيارات الأغنية",
+                    tint = ed.inkDim,
+                    size = 22.dp,
+                    onClick = onOpenOptions,
                 )
             }
 
