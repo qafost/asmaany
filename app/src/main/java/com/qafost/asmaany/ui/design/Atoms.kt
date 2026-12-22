@@ -405,8 +405,8 @@ fun EdPillBar(
         Row(
             Modifier
                 .fillMaxWidth()
-                .height(EdSpace.pillHeight)
-                .navigationBarsPadding(),
+                .navigationBarsPadding()
+                .height(EdSpace.pillHeight),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             edTabs.forEachIndexed { i, tab ->

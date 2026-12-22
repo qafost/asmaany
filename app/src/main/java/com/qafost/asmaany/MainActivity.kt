@@ -36,6 +36,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -192,17 +195,23 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
     val app = context.applicationContext as AsmaanyApp
     val scope = rememberCoroutineScope()
 
+    val navBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     var hasPermission by remember { mutableStateOf(hasAudioPermission(context)) }
     var songs by remember { mutableStateOf<List<Song>>(emptyList()) }
     var playlists by remember { mutableStateOf<List<Playlist>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var tab by remember { mutableIntStateOf(0) }
     val playerProgress = remember { Animatable(0f) }
+    var playerVisible by remember { mutableStateOf(false) }
     fun openPlayer() {
+        playerVisible = true
         scope.launch { playerProgress.animateTo(1f, tween(240)) }
     }
     fun closePlayer() {
-        scope.launch { playerProgress.animateTo(0f, tween(220)) }
+        scope.launch {
+            playerProgress.animateTo(0f, tween(220))
+            playerVisible = false
+        }
     }
     var albumDetail by remember { mutableStateOf<Album?>(null) }
     var artistDetail by remember { mutableStateOf<Artist?>(null) }
@@ -669,7 +678,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                     },
                 )
             }
-            if (nowPlaying.hasItem && playerProgress.value < 0.99f) {
+            if (nowPlaying.hasItem && !playerVisible) {
                 EdMiniPlayer(
                     state = nowPlaying,
                     onOpen = { openPlayer() },
@@ -691,14 +700,31 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
 
             EdPillBar(
                 selected = tab,
-                onSelect = { tab = it; albumDetail = null; artistDetail = null; playlistDetail = null },
+                onSelect = { index ->
+                    tab = index
+                    albumDetail = null
+                    artistDetail = null
+                    playlistDetail = null
+                    folderDetail = null
+                    showSettings = false
+                    showStats = false
+                    showDuplicates = false
+                    showDrive = false
+                    showMetadataFixer = false
+                    queuePage = false
+                    lyricsPage = false
+                    sleepPage = false
+                    newPlaylistPage = false
+                    closePlayer()
+                },
             )
         }
 
-        if (playerProgress.value > 0f) {
+        if (playerVisible) {
             Box(
                 Modifier
                     .fillMaxSize()
+                    .padding(bottom = com.qafost.asmaany.ui.design.EdSpace.pillHeight + navBarInset)
                     .graphicsLayer {
                         translationY = (1f - playerProgress.value) * size.height
                         val scale = 0.94f + 0.06f * playerProgress.value
