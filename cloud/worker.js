@@ -26,6 +26,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // فحص صحة بسيط من غير كود سري — بيرجّع بس إن العامل شغال.
+    if (url.pathname === "/health") {
+      return json({ ok: true, name: "asmaany", version: 1 });
+    }
+
     // البوابة: مفيش طلب بيعدي من غير الكود السري.
     if (request.headers.get(KEY_HEADER) !== env.APP_KEY) {
       return json({ error: "unauthorized" }, 401);
@@ -94,7 +99,7 @@ export default {
       }
 
       default:
-        return json({ ok: true, name: "asmaany", usage: ["/upload", "/stream", "/list", "/delete"] });
+        return json({ ok: true, name: "asmaany", usage: ["/health", "/upload", "/stream", "/list", "/delete"] });
     }
   },
 };
