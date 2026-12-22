@@ -475,6 +475,8 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                         onThemeMode = onThemeMode,
                         onOpenMetadataFix = { showSettings = false; showMetadataFixer = true },
                         onOpenStats = { showSettings = false; showStats = true },
+                        onOpenDuplicates = { showSettings = false; showDuplicates = true },
+                        onOpenDrive = { showSettings = false; showDrive = true },
                         onOpenSleepTimer = { showSettings = false; sleepPage = true },
                         onRescanLibrary = {
                             scope.launch { songs = app.library.loadSongs() }

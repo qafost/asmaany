@@ -69,6 +69,8 @@ fun SettingsScreen(
     onThemeMode: (ThemeMode) -> Unit,
     onOpenMetadataFix: () -> Unit,
     onOpenStats: () -> Unit,
+    onOpenDuplicates: () -> Unit,
+    onOpenDrive: () -> Unit,
     onOpenSleepTimer: () -> Unit,
     onRescanLibrary: () -> Unit,
     onBack: () -> Unit,
@@ -207,6 +209,18 @@ fun SettingsScreen(
                 title = "إعادة فحص المكتبة",
                 subtitle = "بيدوّر على الملفات الجديدة تاني",
                 onClick = onRescanLibrary,
+            )
+            ActionRow(
+                icon = EdIcons.Vinyl,
+                title = "الأغاني المكررة",
+                subtitle = "نفس الأغنية بأكتر من ملف",
+                onClick = onOpenDuplicates,
+            )
+            ActionRow(
+                icon = EdIcons.Broadcast,
+                title = "وضع السواقة",
+                subtitle = "أزرار كبيرة تتنقر من غير ما تبص",
+                onClick = onOpenDrive,
             )
             ActionRow(
                 icon = Lucide.Sparkles,
