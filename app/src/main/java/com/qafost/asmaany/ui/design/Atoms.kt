@@ -8,6 +8,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.animateDpAsState
@@ -40,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -203,40 +207,45 @@ fun EdProgress(
     onSeek: ((Float) -> Unit)? = null,
 ) {
     val ed = LocalEd.current
-    val p = progress.coerceIn(0f, 1f)
     var dragging by remember { mutableStateOf(false) }
+    // القيمة اللي بتتقرأ من صبعه — مش من المشغّل — عشان مفيش رجوع لورا أثناء السحب.
+    var dragValue by remember { mutableFloatStateOf(0f) }
+    val shown = (if (dragging) dragValue else progress).coerceIn(0f, 1f)
     val thumb by animateDpAsState(if (dragging) 20.dp else 12.dp, label = "thumb")
-
-    val seek: Modifier = if (onSeek == null) Modifier else Modifier
-        .pointerInput(onSeek) {
-            detectTapGestures { offset -> onSeek((offset.x / size.width).coerceIn(0f, 1f)) }
-        }
-        .pointerInput(onSeek) {
-            detectHorizontalDragGestures(
-                onDragStart = { offset ->
-                    dragging = true
-                    onSeek((offset.x / size.width).coerceIn(0f, 1f))
-                },
-                onDragEnd = { dragging = false },
-                onDragCancel = { dragging = false },
-                onHorizontalDrag = { change, _ ->
-                    onSeek((change.position.x / size.width).coerceIn(0f, 1f))
-                },
-            )
-        }
 
     Box(
         modifier
             .fillMaxWidth()
             .height(44.dp)
-            .then(seek),
+            .pointerInput(onSeek) {
+                if (onSeek == null) return@pointerInput
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    dragging = true
+                    dragValue = (down.position.x / size.width.toFloat()).coerceIn(0f, 1f)
+                    var moved = false
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if (change.pressed) {
+                            moved = moved || change.positionChanged()
+                            dragValue = (change.position.x / size.width.toFloat()).coerceIn(0f, 1f)
+                            change.consume()
+                        } else {
+                            break
+                        }
+                    }
+                    dragging = false
+                    // القفزة بتحصل مرة واحدة بس لما يسيب الشريط.
+                    if (moved) onSeek(dragValue)
+                }
+            },
         contentAlignment = Alignment.Center,
     ) {
-        // السكة زي آيفون: رفيعة، مدورة، من غير ظل ولا بوردر.
         Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(ed.progressTrack)) {
             Box(
                 Modifier
-                    .fillMaxWidth(p)
+                    .fillMaxWidth(shown)
                     .fillMaxHeight()
                     .clip(CircleShape)
                     .background(ed.progressFill),

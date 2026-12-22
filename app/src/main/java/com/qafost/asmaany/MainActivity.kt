@@ -210,6 +210,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
         com.qafost.asmaany.data.HiddenSongs.hide(context, song.id)
         songs = songs.filterNot { it.id == song.id }
         optionsSong = null
+        scope.launch { songs = app.library.loadSongs() }
     }
 
     val coverPicker = rememberLauncherForActivityResult(
@@ -224,6 +225,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
             }
             coverBusy = false
             coverMessage = if (ok) "اتحفظت الصورة" else "مش عارف أقرا الصورة دي"
+            if (ok) com.qafost.asmaany.data.ArtworkBus.changed()
         }
     }
 
@@ -235,6 +237,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
         if (result.resultCode == android.app.Activity.RESULT_OK && id != null) {
             songs = songs.filterNot { it.id == id }
             optionsSong = null
+            scope.launch { songs = app.library.loadSongs() }
         }
     }
 
@@ -854,10 +857,12 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                         }
                         coverBusy = false
                         coverMessage = if (ok) "نزلت الصورة" else "الرابط مش صورة شغالة"
+                        if (ok) com.qafost.asmaany.data.ArtworkBus.changed()
                     }
                 },
                 onRemoveCover = {
                     com.qafost.asmaany.data.CoverStore.clear(context, editingSong.id)
+                    com.qafost.asmaany.data.ArtworkBus.changed()
                     coverMessage = "اتشالت الصورة"
                 },
                 onHide = { hideSong(editingSong) },

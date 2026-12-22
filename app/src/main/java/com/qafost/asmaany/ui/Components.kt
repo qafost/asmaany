@@ -70,8 +70,10 @@ fun Artwork(
     val app = context.applicationContext as AsmaanyApp
     val palette = LocalPalette.current
     var bitmap by remember(songId) { mutableStateOf<Bitmap?>(null) }
+    // أي تغيير في الأغلفة بيزوّد الرقم ده، فالغلاف بيتقرا تاني فورًا.
+    val coverVersion by com.qafost.asmaany.data.ArtworkBus.version.collectAsState()
 
-    LaunchedEffect(songId) {
+    LaunchedEffect(songId, coverVersion) {
         bitmap = if (songId != null) app.library.artworkById(songId) else null
     }
 
