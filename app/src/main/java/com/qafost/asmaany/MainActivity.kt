@@ -227,7 +227,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
         }
     }
 
-    val deleteLauncher = rememberLauncherForActivityResult(
+    val trashLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult(),
     ) { result ->
         val id = pendingDeleteId
@@ -246,7 +246,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             pendingDeleteId = song.id
             val request = android.provider.MediaStore.createTrashRequest(context.contentResolver, listOf(uri), true)
-            deleteLauncher.launch(
+            trashLauncher.launch(
                 androidx.activity.result.IntentSenderRequest.Builder(request.intentSender).build(),
             )
         } else {
