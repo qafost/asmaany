@@ -12,6 +12,8 @@ data class Song(
     val trackNumber: Int,
     val year: Int,
     val dateAdded: Long,
+    /** حجم الملف بالبايت — بيستخدم في عدادات المكتبة. */
+    val sizeBytes: Long = 0L,
     val folder: String = "",
 ) {
     val displayTitle: String get() = cleanName(title, folder)

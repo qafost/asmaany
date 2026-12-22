@@ -35,6 +35,7 @@ class MusicLibrary(context: Context) {
             MediaStore.Audio.Media.TRACK,
             MediaStore.Audio.Media.YEAR,
             MediaStore.Audio.Media.DATE_ADDED,
+            MediaStore.Audio.Media.SIZE,
         )
         // متسامحين مع IS_MUSIC: بعض الملفات بيجيلها NULL من ماسح الميديا،
         // فبنقبل غير الصفر أو NULL، وبعدين بنفلتر المدة والمسار في الكود.
@@ -55,6 +56,7 @@ class MusicLibrary(context: Context) {
             val trackCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK)
             val yearCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.YEAR)
             val addedCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
+            val sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
 
             val pathCol = cursor.getColumnIndex(MediaStore.Audio.Media.DATA)
             while (cursor.moveToNext()) {
@@ -83,6 +85,7 @@ class MusicLibrary(context: Context) {
                     trackNumber = cursor.getInt(trackCol) % 1000,
                     year = cursor.getInt(yearCol),
                     dateAdded = cursor.getLong(addedCol),
+                    sizeBytes = if (cursor.isNull(sizeCol)) 0L else cursor.getLong(sizeCol),
                     folder = folderName(path),
                 )
             }

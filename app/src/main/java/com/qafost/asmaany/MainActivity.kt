@@ -230,6 +230,27 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
     val isCurrentFavorite = nowPlaying.songId?.let { favoriteIds.contains(it) } == true
     val artists = remember(songs) { app.library.artistsOf(songs) }
     val folders = remember(songs) { app.library.foldersOf(songs) }
+    val appVersion = remember {
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull().orEmpty()
+    }
+    val settingsCounters = remember(songs, playlists, albums, artists, folders, appVersion) {
+        com.qafost.asmaany.ui.LibraryCounters(
+            songs = songs.size,
+            albums = albums.size,
+            artists = artists.size,
+            folders = folders.size,
+            playlists = playlists.count { it.id != FAVORITES_ID },
+            favorites = playlists.firstOrNull { it.id == FAVORITES_ID }?.songIds?.size ?: 0,
+            totalDurationMs = songs.sumOf { it.durationMs },
+            totalBytes = songs.sumOf { it.sizeBytes },
+            duplicateGroups = com.qafost.asmaany.data.findDuplicates(songs).size,
+            lastAddedEpochSeconds = songs.maxOfOrNull { it.dateAdded } ?: 0L,
+            stations = RadioStations.all.size,
+            version = appVersion,
+        )
+    }
     val songsToFix = remember(songs) { app.library.songsNeedingFix(songs) }
 
     fun handleVoiceCommand(command: VoiceCommand, heard: String) {
@@ -428,6 +449,7 @@ private fun AsmaanyRoot(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) 
                     )
 
                     showSettings -> SettingsScreen(
+                        counters = settingsCounters,
                         themeMode = themeMode,
                         onThemeMode = onThemeMode,
                         onOpenMetadataFix = { showSettings = false; showMetadataFixer = true },
